@@ -1,5 +1,10 @@
-﻿equipment_id,equipment_name,equipment_type,site_id,workshop_id,nominal_capacity_tph,installation_date,status
-RAW_MILL_001,Broyeur cru simulé,raw_mill,SITE_SIM_01,WORKSHOP_RAW_MILL,100,2020-01-01,ACTIVE
-KILN_001,Four rotatif simulé,rotary_kiln,SITE_SIM_01,WORKSHOP_KILN,120,2019-06-15,ACTIVE
-COOLER_001,Refroidisseur clinker simulé,clinker_cooler,SITE_SIM_01,WORKSHOP_COOLER,120,2020-03-10,ACTIVE
-CEMENT_MILL_001,Broyeur ciment simulé,cement_mill,SITE_SIM_01,WORKSHOP_CEMENT_MILL,90,2021-02-20,ACTIVE
+equipment_id,equipment_name,equipment_type,site_id,workshop_id,synthetic_source,status
+SITE_001-RAW_MILL-001,Broyeur cru synthétique 001,raw_mill,SITE_001,RAW_PREPARATION,true,ACTIVE
+SITE_001-ROTARY_KILN-001,Four rotatif synthétique 001,rotary_kiln,SITE_001,CLINKER,true,ACTIVE
+SITE_001-CLINKER_COOLER-001,Refroidisseur synthétique 001,clinker_cooler,SITE_001,CLINKER,true,ACTIVE
+SITE_001-CEMENT_MILL-001,Broyeur ciment synthétique 001,cement_mill,SITE_001,CEMENT_GRINDING,true,ACTIVE
+SITE_001-CONVEYOR-001,Convoyeur synthétique 001,conveyor,SITE_001,MATERIAL_HANDLING,true,ACTIVE
+SITE_001-FAN-001,Ventilateur synthétique 001,fan,SITE_001,UTILITIES,true,ACTIVE
+SITE_001-PUMP-001,Pompe synthétique 001,pump,SITE_001,UTILITIES,true,ACTIVE
+SITE_001-SILO-001,Silo synthétique 001,silo,SITE_001,STORAGE,true,ACTIVE
+SITE_001-INDUSTRIAL_MOTOR-001,Moteur synthétique 001,industrial_motor,SITE_001,UTILITIES,true,ACTIVE

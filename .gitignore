@@ -1,14 +1,44 @@
+# Python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.ruff_cache/
+.coverage
+htmlcov/
+.tmp/
+
+# Local configuration and secrets
 .env
-.ipynb_checkpoints/
-logs/
+
+# Runtime data and distributed storage
+data/generated/
 data/raw/
 data/bronze/
 data/silver/
+data/quarantine/
 data/gold/
-models/*.joblib
-docs/reports/
-data/labels/
-models/isolation_forest/
+data/dashboard/
+data/hdfs/
+checkpoints/
+logs/
+manifests/
+spark-warehouse/
+
+# Benchmark artefacts: schema/status templates stay versioned
+benchmarks/results/*.csv
+benchmarks/results/*.json
+benchmarks/charts/*.png
+benchmarks/charts/*.svg
+!benchmarks/results/.gitkeep
+!benchmarks/charts/.gitkeep
+!benchmarks/results/benchmark_results.csv
+!benchmarks/charts/benchmark_duration.svg
+
+# Editors / OS
+.ipynb_checkpoints/
+.vscode/settings.json
+.DS_Store
+Thumbs.db

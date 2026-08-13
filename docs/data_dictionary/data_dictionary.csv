@@ -1,52 +1,44 @@
-table_name,column_name,data_type,unit,required,description
-equipment,equipment_id,string,,yes,Identifiant unique de l'équipement
-equipment,equipment_name,string,,yes,Nom de l'équipement simulé
-equipment,equipment_type,string,,yes,Type d'équipement
-equipment,site_id,string,,yes,Identifiant du site fictif
-equipment,workshop_id,string,,yes,Identifiant de l'atelier
-equipment,nominal_capacity_tph,float,tonnes/hour,yes,Capacité nominale simulée
-equipment,installation_date,date,,no,Date d'installation fictive
-equipment,status,string,,yes,Statut administratif de l'équipement
-industrial_measurements,measurement_id,string,,yes,Identifiant unique de la mesure
-industrial_measurements,timestamp,datetime,,yes,Date et heure de la mesure
-industrial_measurements,site_id,string,,yes,Identifiant du site fictif
-industrial_measurements,workshop_id,string,,yes,Identifiant de l'atelier
-industrial_measurements,equipment_id,string,,yes,Identifiant de l'équipement
-industrial_measurements,shift,string,,yes,Équipe de travail simulée
-industrial_measurements,operating_state,string,,yes,État de fonctionnement
-industrial_measurements,production_rate_tph,float,tonnes/hour,yes,Débit de production
-industrial_measurements,production_tonnes,float,tonnes/5min,yes,Quantité produite sur cinq minutes
-industrial_measurements,capacity_utilization_pct,float,percent,no,Taux d'utilisation de la capacité
-industrial_measurements,electrical_power_kw,float,kW,yes,Puissance électrique moyenne
-industrial_measurements,electrical_energy_kwh,float,kWh/5min,yes,Énergie électrique consommée
-industrial_measurements,thermal_energy_mj,float,MJ/5min,no,Énergie thermique simulée
-industrial_measurements,specific_energy_kwh_t,float,kWh/tonne,no,Consommation électrique spécifique
-industrial_measurements,temperature_c,float,celsius,yes,Température simulée
-industrial_measurements,pressure_bar,float,bar,yes,Pression simulée
-industrial_measurements,vibration_mm_s,float,mm/s,yes,Niveau de vibration
-industrial_measurements,current_ampere,float,A,yes,Intensité électrique
-industrial_measurements,rotation_speed_rpm,float,rpm,yes,Vitesse de rotation
-industrial_measurements,alarm_count,integer,count,yes,Nombre d'alarmes
-industrial_measurements,source_system,string,,yes,Système source
-industrial_measurements,ingestion_timestamp,datetime,,yes,Date et heure d'ingestion
-industrial_measurements,data_quality_status,string,,yes,État de qualité
-industrial_measurements,has_missing_value,boolean,,yes,Présence d'une valeur manquante
-industrial_measurements,is_duplicate,boolean,,yes,Indique une ligne dupliquée
-downtime_events,downtime_id,string,,yes,Identifiant de l'arrêt
-downtime_events,equipment_id,string,,yes,Équipement concerné
-downtime_events,start_time,datetime,,yes,Début de l'arrêt
-downtime_events,end_time,datetime,,yes,Fin de l'arrêt
-downtime_events,duration_minutes,integer,minutes,yes,Durée de l'arrêt
-downtime_events,downtime_type,string,,yes,Arrêt planifié ou non planifié
-downtime_events,reason_code,string,,yes,Cause simulée
-downtime_events,severity,string,,yes,Niveau de gravité
-downtime_events,description,string,,no,Description de l'arrêt
-anomaly_labels,anomaly_id,string,,yes,Identifiant de l'anomalie
-anomaly_labels,equipment_id,string,,yes,Équipement concerné
-anomaly_labels,start_time,datetime,,yes,Début de l'anomalie
-anomaly_labels,end_time,datetime,,yes,Fin de l'anomalie
-anomaly_labels,anomaly_type,string,,yes,Type d'anomalie injectée
-anomaly_labels,severity,string,,yes,Niveau de gravité
-anomaly_labels,injected_value_pct,float,percent,no,Pourcentage de modification injecté
-anomaly_labels,description,string,,no,Description
-anomaly_labels,is_anomaly,integer,,yes,Vérité terrain
+nom,type,description,unite,nullable,exemple,source_synthetique,regles,plage_attendue,gold_usage
+measurement_id,string,Identifiant unique de la mesure,,non,M-000000000042-SITE_001-ROTARY_KILN-001,Générateur déterministe seedé,DQ-001 et dédoublonnage,Unique et non vide,Traçabilité du volume
+timestamp,timestamp,Temps événement UTC ISO 8601,,non,2026-01-01T00:42:00Z,Horloge synthétique,DQ-001 DQ-002,Entre les bornes de génération,Clés event_date et event_hour
+site_id,string,Identifiant d'un site fictif,,non,SITE_001,Affectation cyclique,DQ-001 DQ-003,^SITE_[0-9]{3}$,Agrégation par site
+workshop_id,string,Atelier industriel simulé,,non,CLINKER,Profil équipement,DQ-001 DQ-003,Valeur configurée,Analyse atelier et alarmes
+equipment_id,string,Identifiant unique d'équipement fictif,,non,SITE_001-ROTARY_KILN-001,Référentiel synthétique,DQ-001 DQ-003,Format identifiant configuré,Clé des KPI équipement
+equipment_type,string,Type fonctionnel d'équipement,,non,rotary_kiln,Profil equipment_ranges.yml,DQ-004,9 types configurés,Filtre et segmentation
+operating_state,string,État opérationnel synthétique,,non,RUNNING,Chaîne de Markov configurée,DQ-005 DQ-009,RUNNING STOPPED IDLE MAINTENANCE,Temps d'état et disponibilité
+production_rate_tph,double,Débit instantané de production,t/h,oui,112.4,Profil et charge synthétiques,DQ-006 DQ-007 DQ-008 DQ-009,Plage propre au type si RUNNING,Moyenne et production
+production_tonnes,double,Production pendant l'intervalle,t,oui,1.8733,production_rate_tph × durée,DQ-006 DQ-007 DQ-009,0 hors RUNNING,Somme de production
+electrical_power_kw,double,Puissance électrique moyenne,kW,oui,2450.0,Profil et charge synthétiques,DQ-006 DQ-007 DQ-008,Plage propre au type si RUNNING,Indicateur de puissance
+electrical_energy_kwh,double,Énergie sur l'intervalle,kWh,oui,40.8333,Puissance × durée,DQ-006 DQ-007 DQ-011,Puissance × secondes / 3600,Somme d'énergie
+specific_energy_kwh_t,double,Énergie spécifique de la mesure,kWh/t,oui,21.8,Énergie / production,DQ-012,NULL si production nulle,Jamais moyenné naïvement
+temperature_c,double,Température simulée,°C,oui,970.2,Profil physique synthétique,DQ-006 DQ-007 DQ-008,Plage par type si RUNNING,Moyenne et maximum
+pressure_bar,double,Pression simulée,bar,oui,1.32,Profil physique synthétique,DQ-006 DQ-007 DQ-008,Plage par type si RUNNING,Contrôle et analyse
+vibration_mm_s,double,Vibration simulée,mm/s,oui,2.71,Profil physique synthétique,DQ-006 DQ-007 DQ-008,Plage par type si RUNNING,Moyenne et maximum
+current_ampere,double,Courant électrique simulé,A,oui,181.4,Profil physique synthétique,DQ-006 DQ-007 DQ-008,Plage par type si RUNNING,Analyse énergétique
+rotation_speed_rpm,double,Vitesse de rotation simulée,tr/min,oui,4.2,Profil physique synthétique,DQ-006 DQ-007 DQ-008,Plage par type si RUNNING,Analyse équipement
+alarm_count,integer,Nombre d'alarmes métier sur la mesure,nombre,oui,1,Événement métier rare,Entier non négatif,>= 0,Somme quotidienne des alarmes
+maintenance_flag,boolean,Indicateur cohérent avec MAINTENANCE,,non,false,État synthétique,DQ-010,true si et seulement si MAINTENANCE,Temps maintenance
+data_quality_flag,string,Marque pédagogique d'injection contrôlée,,non,VALID,Générateur,Non utilisée pour décider la qualité,VALID ou type injecté,Audit de génération uniquement
+source_file,string,Fichier Raw source,,non,measurements_part_00001.csv,Bronze Spark,Chemin existant,Chemin HDFS,Traçabilité
+source_format,string,Format de la source,,non,csv,Bronze Spark,CSV ou JSONL,csv ou jsonl,Traçabilité
+ingestion_timestamp,timestamp,Temps de traitement Bronze UTC,,non,2026-08-13T14:30:00Z,Spark current_timestamp,Non nul,Horodatage UTC,Performance pipeline
+batch_id,string,Identifiant de lot,,non,benchmark-1m,Paramètre CLI,Non vide,Identifiant choisi par l'opérateur,Partition et traçabilité
+pipeline_name,string,Pipeline producteur,,non,build_bronze_spark,Code,Nom connu,Nom de pipeline,Observabilité
+ingestion_date,date,Date d'ingestion Bronze,,non,2026-08-13,Bronze Spark,Dérivée de ingestion_timestamp,Date ISO,Partition Bronze
+event_year,integer,Année event time,,oui,2026,Bronze Spark,Dérivée du timestamp,Année valide,Partition pruning
+event_month,integer,Mois event time,,oui,1,Bronze Spark,Dérivée du timestamp,1 à 12,Partition pruning
+event_day,integer,Jour event time,,oui,13,Bronze Spark,Dérivée du timestamp,1 à 31,Partition pruning
+quality_rule_id,string,Règle ayant rejeté la ligne,,non,DQ-011,Silver Spark,Référence quality_rules.md,DQ-001 à DQ-012,Qualité quotidienne
+error_code,string,Code machine du rejet,,non,ENERGY_FORMULA_INCONSISTENCY,Silver Spark,Code déterministe,Voir règles qualité,Analyse des rejets
+error_message,string,Explication lisible du rejet,,non,énergie différente de puissance × durée,Silver Spark,Non vide,Texte court,Diagnostic qualité
+severity,string,Sévérité de qualité,,non,ERROR,Silver Spark,ERROR pour quarantaine,ERROR,Analyse qualité
+rejection_timestamp,timestamp,Temps du rejet UTC,,non,2026-08-13T14:35:00Z,Silver Spark,Non nul,Horodatage UTC,Performance qualité
+original_data,string JSON,Copie sérialisée de la ligne rejetée,,non,{...},Silver Spark,JSON lisible,Schéma Bronze,Audit de quarantaine
+total_production_tonnes,double,Production agrégée,t,oui,1524.7,Gold Spark,SUM production_tonnes,>= 0,KPI horaire et quotidien
+total_electrical_energy_kwh,double,Énergie agrégée,kWh,oui,31842.0,Gold Spark,SUM electrical_energy_kwh,>= 0,KPI horaire et quotidien
+weighted_specific_energy_kwh_t,double,Consommation spécifique pondérée,kWh/t,oui,20.884,Gold Spark,SUM énergie / SUM production,NULL si production totale nulle,KPI énergie
+availability_rate,double,Disponibilité opérationnelle,ratio,oui,0.963,Gold Spark,RUNNING / RUNNING+STOPPED+IDLE,0 à 1,KPI disponibilité
+message_count,long,Messages dans une fenêtre streaming,nombre,non,20,Structured Streaming,COUNT fenêtre,>= 0,Débit streaming
+messages_per_minute,double,Messages normalisés par minute,msg/min,non,4.0,Structured Streaming,message_count / 5,>= 0,KPI streaming
+average_latency_seconds,double,Latence event time moyenne,s,non,1.8,Structured Streaming,processing_time - event_time tronqué à 0,>= 0,KPI streaming
+maximum_latency_seconds,double,Latence event time maximale,s,non,901.2,Structured Streaming,MAX latence,>= 0,KPI streaming
