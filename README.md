@@ -107,7 +107,7 @@ docker compose --profile dashboard up -d --build dashboard
 Start-Process http://localhost:8501
 ```
 
-Les résultats factuels sont dans [benchmark_results.csv](benchmarks/results/benchmark_results.csv) et le graphique n’est construit que depuis les lignes `SUCCESS`. Les volumes non exécutés restent explicitement `NOT_EXECUTED` dans [le rapport de benchmark](docs/benchmarks/results.md).
+Les résultats factuels 1M/5M/10M sont dans [benchmark_results.csv](benchmarks/results/benchmark_results.csv) et le graphique n’est construit que depuis les lignes `SUCCESS`. Le volume 20M non exécuté reste explicitement `NOT_EXECUTED` dans [le rapport de benchmark](docs/benchmarks/results.md).
 
 ## Tests et contrôles
 

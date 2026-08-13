@@ -100,7 +100,7 @@ Le protocole mesure les actions Spark, pas la construction paresseuse du DataFra
 
 ## 25. Résultats
 
-Sur 1M lignes, avec deux Workers, le scan/agrégation CSV a pris 5,580 s contre 1,214 s pour Parquet. CSV occupait 208,794 Mio et Parquet 80,021 Mio. Avec un Worker, les mêmes scans ont pris 7,561 s et 1,664 s. Les tableaux complets et réserves méthodologiques figurent dans `docs/benchmarks/results.md`. **Les volumes 5M, 10M et 20M n’ont pas été exécutés et restent `NOT_EXECUTED`.**
+Sur 1M lignes, avec deux Workers, le scan/agrégation CSV a pris 5,580 s contre 1,214 s pour Parquet. Avec un Worker, les mêmes scans ont pris 7,561 s et 1,664 s. Les runs 5M et 10M ont aussi été réellement exécutés pour génération, HDFS, Bronze, CSV/Parquet et partitionnement : à 10M, 13,847 s en CSV contre 3,103 s en Parquet, pour 2 088,119 Mio contre 797,336 Mio. Les tableaux complets et réserves méthodologiques figurent dans `docs/benchmarks/results.md`. **Silver/Gold 5M/10M et le volume 20M n’ont pas été exécutés.**
 
 ## 26. Scalabilité
 
@@ -116,9 +116,8 @@ Le prototype possède un seul PC, un seul NameNode, un broker Kafka, aucun TLS/A
 
 ## 29. Perspectives
 
-Après stabilisation, les perspectives seraient : essais répétés 5M/10M sur une machine adaptée ; monitoring Prometheus/Grafana ; tests de panne contrôlée ; cluster multi-hôtes ; sécurité ; orchestration ; registre de schémas ; métastore ; puis éventuellement Iceberg/Delta si des transactions ou mises à jour deviennent nécessaires. Aucun ajout d’IA n’est requis par la problématique.
+Après stabilisation, les perspectives seraient : répétitions randomisées 1M/5M/10M, pipeline complet Silver/Gold à 5M/10M sur une machine adaptée, monitoring Prometheus/Grafana, tests de panne contrôlée, cluster multi-hôtes, sécurité, orchestration, registre de schémas et métastore. Iceberg/Delta ne serait pertinent que si des transactions ou mises à jour devenaient nécessaires. Aucun ajout d’IA n’est requis par la problématique.
 
 ## 30. Conclusion
 
 Le projet démontre une chaîne Big Data locale complète : stockage HDFS répliqué, traitements Spark distribués, données médaillon contrôlées, SQL, Kafka/streaming stateful, métriques, benchmarks et restitution. Sa valeur académique repose autant sur les preuves et invariants que sur les composants. L’honnêteté sur les données synthétiques, les volumes réellement exécutés et les limites matérielles préserve la crédibilité du résultat.
-

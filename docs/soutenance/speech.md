@@ -34,7 +34,7 @@ Différencier event time et processing time. Kafka garde les événements ; Spar
 
 ## 9:00–10:30 — Benchmarks
 
-Avec deux Workers, le scan 1M a pris 5,580 s en CSV et 1,214 s en Parquet. Parquet occupait 80,021 Mio contre 208,794 Mio. Avec un Worker, CSV prenait 7,561 s. Dire immédiatement : un passage, PC partagé, pas de généralisation ; 5M/10M/20M non exécutés.
+Avec deux Workers, le scan 1M a pris 5,580 s en CSV et 1,214 s en Parquet. À 10M, il a pris 13,847 s contre 3,103 s, et Parquet occupait 797,336 Mio contre 2 088,119 Mio. Avec un Worker, le scan 1M CSV prenait 7,561 s. Dire immédiatement : un passage par scénario, PC partagé, cache possible et pas de généralisation ; 5M/10M ont été menés jusqu’à Bronze/benchmark, pas jusqu’à Silver/Gold ; 20M non exécuté.
 
 ## 10:30–11:30 — Dashboard
 
@@ -43,4 +43,3 @@ Montrer que le dashboard lit uniquement de petites tables Gold exportées et pas
 ## 11:30–12:00 — Conclusion
 
 « La réussite est la chaîne prouvée de bout en bout et ses invariants, pas le nombre de technologies. Les perspectives concernent répétitions de benchmarks, plusieurs hôtes, sécurité et observabilité. »
-

@@ -52,5 +52,4 @@
 
 **Les données viennent-elles de Ciments du Maroc ?**  Non. Elles sont entièrement synthétiques, inspirées d’un vocabulaire cimentier, sans donnée interne ou officielle.
 
-**Principales limites ?**  Un PC, un NameNode, un broker, absence de sécurité d’entreprise et de métastore, benchmark à passage unique, données synthétiques et volumes 5M/10M/20M non exécutés.
-
+**Principales limites ?**  Un PC, un NameNode, un broker, absence de sécurité d’entreprise et de métastore, benchmark à passage unique, données synthétiques, Silver/Gold non exécutés à 5M/10M et volume 20M non exécuté.

@@ -60,14 +60,17 @@ Les statuts ci-dessous reposent sur des commandes réellement exécutées le 13 
 - **Configuration :** `docker compose --profile dashboard config --quiet`, exit code 0.
 - **Régression périmètre :** recherche des termes/modèles IA dans le code actif : aucun résultat.
 
-## Phase 8 — Benchmarks — `VALIDATED_1M_ONLY`
+## Phase 8 — Benchmarks — `VALIDATED_1M_5M_10M`
 
 - **1M, 2 Workers :** CSV scan 5,580 s ; Parquet 1,214 s ; écriture Parquet non partitionnée 14,524 s.
 - **1M, 1 Worker :** CSV 7,561 s ; Parquet 1,664 s ; écriture 23,903 s.
 - **Taille :** CSV 208,794 Mio ; Parquet partitionné 80,021 Mio.
 - **Partition :** filtre 2 Workers 0,889 s partitionné contre 1,090 s non partitionné ; réserve de cache/ordre documentée.
-- **Graphique :** SVG généré exclusivement depuis les dix lignes `SUCCESS` du CSV de résultats.
-- **5M/10M/20M :** `NOT_EXECUTED`; aucune durée, taille ou courbe fabriquée.
+- **5M, 2 Workers :** génération 152,089 s ; HDFS 94,270 s ; Bronze 101,494 s ; CSV scan 11,305 s ; Parquet 2,885 s ; 1 044,388 Mio contre 399,469 Mio ; filtre partitionné/non partitionné 0,360/1,219 s.
+- **10M, 2 Workers :** génération 313,044 s ; HDFS 177,086 s ; Bronze 161,533 s ; CSV scan 13,847 s ; Parquet 3,103 s ; 2 088,119 Mio contre 797,336 Mio ; filtre partitionné/non partitionné 0,405/1,551 s.
+- **Périmètre 5M/10M :** génération, Raw, Bronze et benchmark exécutés ; Silver/Gold/SQL `NOT_EXECUTED` à ces volumes.
+- **Graphiques :** durée et débit SVG générés exclusivement depuis les 29 lignes `SUCCESS` du CSV de résultats : 20 actions Spark + 9 étapes issues des manifestes.
+- **20M :** `NOT_EXECUTED`; aucune durée, taille ou courbe fabriquée.
 
 ## Phase 9 — Dashboard — `VALIDATED`
 
@@ -85,8 +88,8 @@ Les statuts ci-dessous reposent sur des commandes réellement exécutées le 13 
 ## Phase 11 — Rapport et soutenance — `VALIDATED`
 
 - Trame technique de 30 sections, plan de 15 slides, speech chronométré, démo 7–9 minutes, questions/réponses jury et plan de secours.
-- Les chiffres repris viennent des manifestes/résultats réels ; 5M/10M/20M sont explicitement non exécutés.
+- Les chiffres repris viennent des manifestes/résultats réels ; le périmètre partiel 5M/10M et le 20M non exécuté sont explicitement documentés.
 
 ## État final et prochaine étape recommandée
 
-Le socle demandé est exécutable et démontré à 10k/1M, Batch et streaming. La seule extension de mesure non réalisée est la matrice de volumes 5M/10M/20M. Avant la soutenance : refaire une répétition chronométrée de la démo, prendre des captures réelles des UI et, si une machine disposant réellement de 32 Gio est disponible, exécuter 5M puis 10M avec plusieurs répétitions.
+Le socle demandé est exécutable et démontré à 10k/1M, Batch et streaming. La montée en volume 5M/10M est prouvée jusqu’à Bronze et dans les comparaisons Spark ; le 20M reste conditionnel et non exécuté. Avant la soutenance : refaire une répétition chronométrée de la démo, prendre des captures réelles des UI et, si une machine disposant réellement de 32 Gio est disponible, répéter les benchmarks et exécuter Silver/Gold sur 5M/10M.

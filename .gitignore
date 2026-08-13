@@ -36,6 +36,7 @@ benchmarks/charts/*.svg
 !benchmarks/charts/.gitkeep
 !benchmarks/results/benchmark_results.csv
 !benchmarks/charts/benchmark_duration.svg
+!benchmarks/charts/benchmark_throughput.svg
 
 # Editors / OS
 .ipynb_checkpoints/

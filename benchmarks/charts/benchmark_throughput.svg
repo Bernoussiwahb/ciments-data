@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1462" viewBox="0 0 1050 1462">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#172033}.title{font-size:20px;font-weight:700}.label{font-size:12px}.value{font-size:12px;font-weight:600}</style>
+<text x="24" y="32" class="title">Débits de benchmark réellement mesurés</text>
+<text x="24" y="81" class="label">1M · 2W · scan_aggregate · csv · raw_files</text>
+<rect x="370" y="62" width="32.8" height="28" rx="4" fill="#1d4ed8"/>
+<text x="410.8" y="81" class="value">179207 lignes/s</text>
+<text x="24" y="129" class="label">1M · 2W · scan_aggregate · parquet · event_date</text>
+<rect x="370" y="110" width="150.8" height="28" rx="4" fill="#1d4ed8"/>
+<text x="528.8" y="129" class="value">823436 lignes/s</text>
+<text x="24" y="177" class="label">1M · 2W · parquet_write · parquet · unpartitioned</text>
+<rect x="370" y="158" width="12.6" height="28" rx="4" fill="#1d4ed8"/>
+<text x="390.6" y="177" class="value">68850 lignes/s</text>
+<text x="24" y="225" class="label">1M · 2W · filtered_scan · parquet · event_date</text>
+<rect x="370" y="206" width="26.6" height="28" rx="4" fill="#1d4ed8"/>
+<text x="404.6" y="225" class="value">145468 lignes/s</text>
+<text x="24" y="273" class="label">1M · 2W · filtered_scan · parquet · unpartitioned</text>
+<rect x="370" y="254" width="21.7" height="28" rx="4" fill="#1d4ed8"/>
+<text x="399.7" y="273" class="value">118606 lignes/s</text>
+<text x="24" y="321" class="label">1M · 1W · scan_aggregate · csv · raw_files</text>
+<rect x="370" y="302" width="24.2" height="28" rx="4" fill="#1d4ed8"/>
+<text x="402.2" y="321" class="value">132257 lignes/s</text>
+<text x="24" y="369" class="label">1M · 1W · scan_aggregate · parquet · event_date</text>
+<rect x="370" y="350" width="110.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="488.0" y="369" class="value">600876 lignes/s</text>
+<text x="24" y="417" class="label">1M · 1W · parquet_write · parquet · unpartitioned</text>
+<rect x="370" y="398" width="7.7" height="28" rx="4" fill="#1d4ed8"/>
+<text x="385.7" y="417" class="value">41836 lignes/s</text>
+<text x="24" y="465" class="label">1M · 1W · filtered_scan · parquet · event_date</text>
+<rect x="370" y="446" width="55.2" height="28" rx="4" fill="#1d4ed8"/>
+<text x="433.2" y="465" class="value">301458 lignes/s</text>
+<text x="24" y="513" class="label">1M · 1W · filtered_scan · parquet · unpartitioned</text>
+<rect x="370" y="494" width="27.5" height="28" rx="4" fill="#1d4ed8"/>
+<text x="405.5" y="513" class="value">150197 lignes/s</text>
+<text x="24" y="561" class="label">5M · 2W · scan_aggregate · csv · raw_files</text>
+<rect x="370" y="542" width="81.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="459.0" y="561" class="value">442295 lignes/s</text>
+<text x="24" y="609" class="label">5M · 2W · scan_aggregate · parquet · event_date</text>
+<rect x="370" y="590" width="317.3" height="28" rx="4" fill="#1d4ed8"/>
+<text x="695.3" y="609" class="value">1733051 lignes/s</text>
+<text x="24" y="657" class="label">5M · 2W · parquet_write · parquet · unpartitioned</text>
+<rect x="370" y="638" width="21.7" height="28" rx="4" fill="#1d4ed8"/>
+<text x="399.7" y="657" class="value">118746 lignes/s</text>
+<text x="24" y="705" class="label">5M · 2W · filtered_scan · parquet · event_date</text>
+<rect x="370" y="686" width="65.7" height="28" rx="4" fill="#1d4ed8"/>
+<text x="443.7" y="705" class="value">358798 lignes/s</text>
+<text x="24" y="753" class="label">5M · 2W · filtered_scan · parquet · unpartitioned</text>
+<rect x="370" y="734" width="19.4" height="28" rx="4" fill="#1d4ed8"/>
+<text x="397.4" y="753" class="value">106040 lignes/s</text>
+<text x="24" y="801" class="label">10M · 2W · scan_aggregate · csv · raw_files</text>
+<rect x="370" y="782" width="132.2" height="28" rx="4" fill="#1d4ed8"/>
+<text x="510.2" y="801" class="value">722168 lignes/s</text>
+<text x="24" y="849" class="label">10M · 2W · scan_aggregate · parquet · event_date</text>
+<rect x="370" y="830" width="590.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="968.0" y="849" class="value">3222674 lignes/s</text>
+<text x="24" y="897" class="label">10M · 2W · parquet_write · parquet · unpartitioned</text>
+<rect x="370" y="878" width="25.6" height="28" rx="4" fill="#1d4ed8"/>
+<text x="403.6" y="897" class="value">139712 lignes/s</text>
+<text x="24" y="945" class="label">10M · 2W · filtered_scan · parquet · event_date</text>
+<rect x="370" y="926" width="117.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="495.0" y="945" class="value">639203 lignes/s</text>
+<text x="24" y="993" class="label">10M · 2W · filtered_scan · parquet · unpartitioned</text>
+<rect x="370" y="974" width="30.5" height="28" rx="4" fill="#1d4ed8"/>
+<text x="408.5" y="993" class="value">166735 lignes/s</text>
+<text x="24" y="1041" class="label">1M · 0W · data_generation · synthetic · chunked_8_files</text>
+<rect x="370" y="1022" width="6.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="384.0" y="1041" class="value">32562 lignes/s</text>
+<text x="24" y="1089" class="label">1M · 2W · hdfs_ingestion · csv · raw_files</text>
+<rect x="370" y="1070" width="8.4" height="28" rx="4" fill="#1d4ed8"/>
+<text x="386.4" y="1089" class="value">45733 lignes/s</text>
+<text x="24" y="1137" class="label">1M · 2W · bronze · csv · event_date</text>
+<rect x="370" y="1118" width="5.8" height="28" rx="4" fill="#1d4ed8"/>
+<text x="383.8" y="1137" class="value">31523 lignes/s</text>
+<text x="24" y="1185" class="label">5M · 0W · data_generation · synthetic · chunked_16_files</text>
+<rect x="370" y="1166" width="6.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="384.0" y="1185" class="value">32876 lignes/s</text>
+<text x="24" y="1233" class="label">5M · 2W · hdfs_ingestion · csv · raw_files</text>
+<rect x="370" y="1214" width="9.7" height="28" rx="4" fill="#1d4ed8"/>
+<text x="387.7" y="1233" class="value">53039 lignes/s</text>
+<text x="24" y="1281" class="label">5M · 2W · bronze · csv · event_date</text>
+<rect x="370" y="1262" width="9.0" height="28" rx="4" fill="#1d4ed8"/>
+<text x="387.0" y="1281" class="value">49264 lignes/s</text>
+<text x="24" y="1329" class="label">10M · 0W · data_generation · synthetic · chunked_32_files</text>
+<rect x="370" y="1310" width="5.8" height="28" rx="4" fill="#1d4ed8"/>
+<text x="383.8" y="1329" class="value">31944 lignes/s</text>
+<text x="24" y="1377" class="label">10M · 2W · hdfs_ingestion · csv · raw_files</text>
+<rect x="370" y="1358" width="10.3" height="28" rx="4" fill="#1d4ed8"/>
+<text x="388.3" y="1377" class="value">56470 lignes/s</text>
+<text x="24" y="1425" class="label">10M · 2W · bronze · csv · event_date</text>
+<rect x="370" y="1406" width="11.3" height="28" rx="4" fill="#1d4ed8"/>
+<text x="389.3" y="1425" class="value">61907 lignes/s</text>
+</svg>
