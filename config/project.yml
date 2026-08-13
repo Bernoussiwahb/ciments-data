@@ -1,0 +1,47 @@
+project:
+  name: ciments_big_data
+  description: Prototype Big Data local conteneurise utilisant exclusivement des donnees industrielles synthetiques.
+  timezone: Africa/Casablanca
+
+paths:
+  local_generated: data/generated
+  local_dashboard: data/dashboard
+  manifests: manifests
+  logs: logs
+  hdfs_raw: /data/raw/measurements
+  hdfs_bronze: /data/bronze/measurements
+  hdfs_silver: /data/silver/measurements
+  hdfs_quarantine: /data/quarantine/measurements
+  hdfs_gold: /data/gold
+  hdfs_streaming_bronze: /data/bronze/streaming_measurements
+  hdfs_streaming_gold: /data/gold/streaming_metrics
+  hdfs_checkpoints: /checkpoints
+
+pipelines:
+  batch_ingestion: ingest_batch_to_hdfs
+  bronze: build_bronze_spark
+  silver: build_silver_spark
+  gold: build_gold_spark
+  streaming: process_measurements_stream
+
+generation:
+  seed: 42
+  frequency_seconds: 60
+  invalid_rate: 0.01
+  batch_size: 50000
+  output_format: csv
+
+quality:
+  energy_relative_tolerance: 0.02
+  specific_energy_relative_tolerance: 0.02
+  maximum_future_minutes: 5
+  allowed_states:
+    - RUNNING
+    - STOPPED
+    - IDLE
+    - MAINTENANCE
+
+availability:
+  formula: RUNNING / (RUNNING + STOPPED + IDLE)
+  excludes_maintenance: true
+  rationale: La maintenance planifiee est exclue du temps requis; IDLE reste inclus car l'equipement etait disponible mais non productif.

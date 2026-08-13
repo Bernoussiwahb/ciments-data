@@ -1,0 +1,13 @@
+.git
+.venv
+data/generated
+data/dashboard
+manifests
+logs
+checkpoints
+.pytest_cache
+pytest-cache-files-*
+__pycache__
+*.pyc
+benchmarks/charts
+benchmarks/results

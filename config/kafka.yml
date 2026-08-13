@@ -1,0 +1,16 @@
+kafka:
+  bootstrap_servers_container: kafka:29092
+  bootstrap_servers_host: localhost:9092
+  topic: industrial-measurements
+  partitions: 3
+  replication_factor: 1
+  consumer_group: spark-industrial-measurements
+  starting_offsets: latest
+  fail_on_data_loss: false
+  max_offsets_per_trigger: 10000
+  watermark: 10 minutes
+  window: 5 minutes
+  trigger: 30 seconds
+  acknowledgement: all
+  linger_ms: 20
+  batch_size: 32768

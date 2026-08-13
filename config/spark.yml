@@ -1,0 +1,29 @@
+spark:
+  master: spark://spark-master:7077
+  app_name: ciments-big-data
+  executor_memory: 1024m
+  driver_memory: 1024m
+  executor_cores: 1
+  total_executor_cores: 4
+  sql_shuffle_partitions: 8
+  default_parallelism: 8
+  serializer: org.apache.spark.serializer.KryoSerializer
+  timezone: UTC
+  adaptive_enabled: true
+  parquet_compression: snappy
+  kafka_package: org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.8
+
+workers:
+  default_count: 2
+  cores_each: 2
+  memory_each: 1536m
+
+resource_budget:
+  measured_host_ram_gb: 15.84
+  maximum_compose_ram_gb: 8.0
+  hdfs_namenode_mb: 768
+  hdfs_datanode_mb_each: 512
+  spark_master_mb: 512
+  spark_worker_mb_each: 1792
+  kafka_mb: 1024
+  dashboard_mb: 512

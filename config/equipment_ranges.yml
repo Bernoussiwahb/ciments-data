@@ -1,0 +1,123 @@
+equipment_types:
+  raw_mill:
+    label: broyeur cru
+    workshop: RAW_PREPARATION
+    production_rate_tph: [65.0, 120.0]
+    electrical_power_kw: [1400.0, 2600.0]
+    temperature_c: [55.0, 95.0]
+    pressure_bar: [1.2, 2.4]
+    vibration_mm_s: [1.5, 5.5]
+    current_ampere: [90.0, 180.0]
+    rotation_speed_rpm: [20.0, 35.0]
+  rotary_kiln:
+    label: four rotatif
+    workshop: CLINKER
+    production_rate_tph: [75.0, 145.0]
+    electrical_power_kw: [1800.0, 3200.0]
+    temperature_c: [850.0, 1150.0]
+    pressure_bar: [0.8, 1.8]
+    vibration_mm_s: [1.0, 4.5]
+    current_ampere: [120.0, 230.0]
+    rotation_speed_rpm: [2.5, 5.5]
+  clinker_cooler:
+    label: refroidisseur de clinker
+    workshop: CLINKER
+    production_rate_tph: [70.0, 145.0]
+    electrical_power_kw: [650.0, 1350.0]
+    temperature_c: [110.0, 260.0]
+    pressure_bar: [1.0, 2.2]
+    vibration_mm_s: [1.2, 5.0]
+    current_ampere: [50.0, 120.0]
+    rotation_speed_rpm: [10.0, 25.0]
+  cement_mill:
+    label: broyeur ciment
+    workshop: CEMENT_GRINDING
+    production_rate_tph: [55.0, 115.0]
+    electrical_power_kw: [1600.0, 2900.0]
+    temperature_c: [70.0, 130.0]
+    pressure_bar: [1.2, 2.8]
+    vibration_mm_s: [1.8, 6.0]
+    current_ampere: [100.0, 210.0]
+    rotation_speed_rpm: [22.0, 38.0]
+  conveyor:
+    label: convoyeur
+    workshop: MATERIAL_HANDLING
+    production_rate_tph: [30.0, 180.0]
+    electrical_power_kw: [45.0, 240.0]
+    temperature_c: [20.0, 70.0]
+    pressure_bar: [0.0, 0.5]
+    vibration_mm_s: [0.5, 4.0]
+    current_ampere: [10.0, 55.0]
+    rotation_speed_rpm: [250.0, 900.0]
+  fan:
+    label: ventilateur
+    workshop: UTILITIES
+    production_rate_tph: [0.0, 0.0]
+    electrical_power_kw: [90.0, 620.0]
+    temperature_c: [20.0, 95.0]
+    pressure_bar: [0.2, 1.8]
+    vibration_mm_s: [0.8, 5.0]
+    current_ampere: [20.0, 130.0]
+    rotation_speed_rpm: [700.0, 1800.0]
+  pump:
+    label: pompe
+    workshop: UTILITIES
+    production_rate_tph: [0.0, 0.0]
+    electrical_power_kw: [25.0, 280.0]
+    temperature_c: [15.0, 85.0]
+    pressure_bar: [1.0, 12.0]
+    vibration_mm_s: [0.5, 4.5]
+    current_ampere: [8.0, 75.0]
+    rotation_speed_rpm: [700.0, 1800.0]
+  silo:
+    label: silo
+    workshop: STORAGE
+    production_rate_tph: [15.0, 160.0]
+    electrical_power_kw: [8.0, 90.0]
+    temperature_c: [15.0, 65.0]
+    pressure_bar: [0.0, 1.2]
+    vibration_mm_s: [0.0, 2.0]
+    current_ampere: [2.0, 30.0]
+    rotation_speed_rpm: [0.0, 80.0]
+  industrial_motor:
+    label: moteur industriel
+    workshop: UTILITIES
+    production_rate_tph: [0.0, 0.0]
+    electrical_power_kw: [35.0, 750.0]
+    temperature_c: [25.0, 105.0]
+    pressure_bar: [0.0, 0.5]
+    vibration_mm_s: [0.8, 6.0]
+    current_ampere: [10.0, 160.0]
+    rotation_speed_rpm: [500.0, 1800.0]
+
+state_transition_probabilities:
+  RUNNING:
+    RUNNING: 0.965
+    IDLE: 0.015
+    STOPPED: 0.015
+    MAINTENANCE: 0.005
+  IDLE:
+    RUNNING: 0.18
+    IDLE: 0.76
+    STOPPED: 0.04
+    MAINTENANCE: 0.02
+  STOPPED:
+    RUNNING: 0.12
+    IDLE: 0.04
+    STOPPED: 0.80
+    MAINTENANCE: 0.04
+  MAINTENANCE:
+    RUNNING: 0.04
+    IDLE: 0.01
+    STOPPED: 0.05
+    MAINTENANCE: 0.90
+
+invalid_types:
+  - duplicate
+  - null_required
+  - negative_forbidden
+  - unknown_state
+  - invalid_identifier
+  - formula_inconsistency
+  - invalid_timestamp
+  - physical_out_of_range

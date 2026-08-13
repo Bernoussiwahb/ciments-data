@@ -1,0 +1,228 @@
+name: ciments-big-data
+
+x-hadoop-common: &hadoop-common
+  build:
+    context: .
+    dockerfile: infra/docker/hadoop/Dockerfile
+  networks:
+    - big-data-net
+  restart: unless-stopped
+
+x-spark-common: &spark-common
+  build:
+    context: .
+    dockerfile: infra/docker/spark/Dockerfile
+  networks:
+    - big-data-net
+  restart: unless-stopped
+  volumes:
+    - ./:/opt/project
+  environment:
+    HADOOP_CONF_DIR: /opt/hadoop-conf
+    PYSPARK_PYTHON: python3
+    SPARK_NO_DAEMONIZE: "true"
+
+services:
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    command: ["/opt/hadoop-start.sh", "namenode"]
+    volumes:
+      - namenode-data:/data/hdfs/namenode
+      - ./:/opt/project:ro
+    ports:
+      - "9000:9000"
+      - "9870:9870"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ': >/dev/tcp/namenode/9870'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  datanode-1:
+    <<: *hadoop-common
+    hostname: datanode-1
+    command: ["/opt/hadoop-start.sh", "datanode"]
+    volumes:
+      - datanode-1-data:/data/hdfs/datanode
+      - ./:/opt/project:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ': >/dev/tcp/localhost/9864'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  datanode-2:
+    <<: *hadoop-common
+    hostname: datanode-2
+    command: ["/opt/hadoop-start.sh", "datanode"]
+    volumes:
+      - datanode-2-data:/data/hdfs/datanode
+      - ./:/opt/project:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ': >/dev/tcp/localhost/9864'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  spark-master:
+    <<: *spark-common
+    hostname: spark-master
+    command: ["/opt/spark/sbin/start-master.sh"]
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ': >/dev/tcp/localhost/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  spark-worker-1:
+    <<: *spark-common
+    hostname: spark-worker-1
+    command: ["/opt/spark/sbin/start-worker.sh", "spark://spark-master:7077"]
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_WORKER_CORES: ${SPARK_WORKER_CORES:-2}
+      SPARK_WORKER_MEMORY: ${SPARK_WORKER_MEMORY:-1536m}
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    deploy:
+      resources:
+        limits:
+          memory: 1792M
+
+  spark-worker-2:
+    <<: *spark-common
+    hostname: spark-worker-2
+    command: ["/opt/spark/sbin/start-worker.sh", "spark://spark-master:7077"]
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_WORKER_CORES: ${SPARK_WORKER_CORES:-2}
+      SPARK_WORKER_MEMORY: ${SPARK_WORKER_MEMORY:-1536m}
+      SPARK_WORKER_WEBUI_PORT: 8082
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    deploy:
+      resources:
+        limits:
+          memory: 1792M
+
+  spark-submit:
+    <<: *spark-common
+    profiles: ["tools"]
+    hostname: spark-submit
+    entrypoint: ["/bin/bash", "-lc"]
+    command: ["sleep infinity"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      spark-master:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  kafka:
+    image: apache/kafka:3.9.2
+    hostname: kafka
+    networks:
+      - big-data-net
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx768m
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 8s
+      retries: 18
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: infra/docker/dashboard/Dockerfile
+    profiles: ["dashboard"]
+    hostname: dashboard
+    networks:
+      - big-data-net
+    volumes:
+      - ./:/opt/project:ro
+    ports:
+      - "8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  big-data-net:
+    driver: bridge
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  kafka-data:
