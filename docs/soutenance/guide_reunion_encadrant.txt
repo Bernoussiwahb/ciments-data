@@ -1,0 +1,403 @@
+GUIDE ORAL POUR LA RÉUNION AVEC L'ENCADRANT PÉDAGOGIQUE
+=========================================================
+
+Projet : Plateforme Big Data industrielle locale
+Étudiant : Wahb Bernousi
+Contexte : projet de stage réalisé dans le cadre de Ciments du Maroc
+
+
+1. INTRODUCTION — CE QUE JE PEUX DIRE
+--------------------------------------
+
+Bonjour Madame/Monsieur,
+
+Mon projet consiste à concevoir et mettre en œuvre une plateforme Big Data
+industrielle locale. L'objectif est de montrer comment on peut collecter,
+stocker, traiter, contrôler et visualiser un volume important de mesures de
+production industrielle.
+
+Comme je n'ai pas accès aux données internes de Ciments du Maroc, j'utilise
+uniquement des données synthétiques inspirées d'un environnement de cimenterie.
+Elles sont générées par le projet et sont reproductibles. Aucune donnée réelle,
+confidentielle ou officielle de l'entreprise n'est utilisée.
+
+La solution est un prototype local conteneurisé. Elle simule une architecture
+distribuée sur un seul ordinateur grâce à Docker. Ce n'est donc pas encore une
+plateforme de production multi-machine.
+
+La problématique traitée est la suivante :
+
+Comment construire une plateforme Big Data fiable, reproductible et évolutive
+qui ingère des données industrielles en batch et en temps réel, les stocke dans
+un système distribué, contrôle leur qualité et produit des indicateurs utiles ?
+
+
+2. RÉSUMÉ DU FONCTIONNEMENT EN UNE PHRASE
+------------------------------------------
+
+Le générateur crée des mesures industrielles synthétiques ; Kafka ou des
+fichiers les transportent ; HDFS les stocke ; Spark les nettoie et les agrège ;
+Streamlit affiche les indicateurs finaux dans un tableau de bord.
+
+
+3. ARCHITECTURE GÉNÉRALE DU PROJET
+-----------------------------------
+
+Le projet possède deux chemins d'ingestion.
+
+A. Parcours batch
+
+1. Un programme Python génère des fichiers CSV ou JSONL.
+2. Les fichiers sont validés localement puis chargés dans HDFS.
+3. Spark lit les données brutes et construit les différentes couches du Data
+   Lake : Raw, Bronze, Silver, Quarantaine et Gold.
+4. Spark SQL interroge les tables analytiques.
+5. Les petites tables Gold sont exportées pour le dashboard Streamlit.
+
+B. Parcours streaming
+
+1. Un producteur Python génère des mesures en continu.
+2. Les événements sont publiés dans un topic Kafka comportant trois partitions.
+3. Spark Structured Streaming consomme et analyse ces messages JSON.
+4. Les événements sont enregistrés dans une couche Bronze streaming.
+5. Spark calcule des indicateurs par fenêtres de cinq minutes.
+6. Un watermark de dix minutes gère les événements en retard et limite l'état
+   conservé en mémoire.
+7. Des checkpoints dans HDFS permettent la reprise du traitement.
+
+Ces deux chemins fournissent des résultats analytiques visibles dans le
+dashboard.
+
+
+4. EXPLICATION DES COUCHES DE DONNÉES
+--------------------------------------
+
+J'utilise une architecture médaillon dans un Data Lake industriel.
+
+Raw :
+La couche Raw contient les fichiers reçus dans leur forme d'origine. Elle sert
+de preuve et permet de rejouer un traitement sans régénérer les données.
+
+Bronze :
+La couche Bronze convertit les données au format Parquet et ajoute des
+métadonnées techniques, par exemple le lot, le fichier source et la date
+d'ingestion. Le format Parquet est colonnaire, compressé et adapté aux analyses.
+
+Silver :
+La couche Silver contient uniquement les données correctement typées et valides
+selon les règles de qualité et les règles métier.
+
+Quarantaine :
+Les lignes incorrectes ne sont pas supprimées. Elles sont placées en
+quarantaine avec la donnée originale et la raison précise du rejet. Cela rend
+le pipeline explicable et auditable.
+
+Gold :
+La couche Gold contient les agrégats et KPI prêts pour l'analyse : production,
+énergie, disponibilité, qualité, alarmes, performance des pipelines et mesures
+streaming. Le dashboard lit ces tables compactes et non les millions de lignes
+brutes.
+
+Il faut présenter la solution comme un Data Lake avec architecture médaillon,
+et non comme un Lakehouse transactionnel, car le projet n'utilise pas Delta
+Lake, Apache Iceberg ou Apache Hudi.
+
+
+5. QUALITÉ DES DONNÉES
+-----------------------
+
+La qualité est une partie importante du projet. Treize règles sont appliquées.
+Elles vérifient notamment :
+
+- la présence des identifiants et du timestamp ;
+- le format du temps et des identifiants ;
+- les types d'équipements et les états autorisés ;
+- la conversion correcte des valeurs numériques ;
+- l'absence de valeurs physiques négatives interdites ;
+- les plages normales des capteurs selon le type d'équipement ;
+- la cohérence entre l'état de fonctionnement et la production ;
+- la cohérence du drapeau de maintenance ;
+- la formule énergie = puissance multipliée par la durée ;
+- la cohérence de la consommation spécifique ;
+- l'absence de doublons de measurement_id.
+
+Une ligne incorrecte est conservée en quarantaine. L'invariant principal est :
+
+nombre de lignes Silver + nombre de lignes Quarantaine
+= nombre de lignes Bronze.
+
+Ainsi, aucune ligne ne disparaît silencieusement pendant le traitement.
+
+
+6. TECHNOLOGIES UTILISÉES ET RÔLE DE CHACUNE
+---------------------------------------------
+
+Python 3.12 :
+Utilisé pour générer les données, envoyer les messages, effectuer certaines
+validations et automatiser les traitements.
+
+PySpark / Apache Spark 3.5.8 :
+Moteur de calcul distribué. Spark transforme les données en parallèle sur deux
+Workers, applique les règles de qualité, construit les couches Bronze, Silver
+et Gold, puis calcule les KPI.
+
+Hadoop HDFS 3.4.2 :
+Système de fichiers distribué. Le NameNode gère les métadonnées et les deux
+DataNodes stockent les blocs. Le facteur de réplication est fixé à deux dans ce
+prototype. Les deux DataNodes sont logiques et tournent sur le même ordinateur.
+
+Apache Kafka 3.9.2 en mode KRaft :
+Plateforme de transport d'événements en temps réel. Kafka découple le producteur
+du consommateur. Le projet utilise un broker local et un topic de trois
+partitions. Le mode KRaft évite l'utilisation de ZooKeeper.
+
+Spark Structured Streaming :
+Traite les événements Kafka en continu. Il utilise l'event time, des fenêtres,
+un watermark et des checkpoints afin de gérer les retards et les reprises.
+
+Spark SQL :
+Permet d'interroger les tables analytiques avec SQL et de calculer des KPI sans
+coder les résultats en dur.
+
+Parquet :
+Format colonnaire utilisé dans les couches traitées. Il réduit le volume lu et
+accélère les requêtes analytiques par rapport au CSV.
+
+Docker et Docker Compose :
+Créent un environnement reproductible. Chaque composant s'exécute dans un
+conteneur : NameNode, deux DataNodes, Spark Master, deux Spark Workers, Kafka et
+le dashboard. Docker permet à une autre personne de relancer la même stack.
+
+Streamlit 1.60 :
+Constitue le frontend du projet. Il affiche les KPI, graphiques, tableaux et
+filtres. Le dashboard est accessible à l'adresse http://localhost:8501.
+
+Pandas et Plotly :
+Pandas charge les petits exports Gold destinés à l'interface. Plotly construit
+les graphiques interactifs.
+
+Service de notification, SQLite et Mailpit :
+Spark publie les dépassements de seuil dans un topic Kafka séparé. Un service
+Python regroupe les répétitions, conserve les incidents dans SQLite et envoie
+les niveaux WARNING et CRITICAL par SMTP. Mailpit capture les e-mails localement
+afin de démontrer l'envoi sans utiliser de compte ou de destinataire réel.
+
+Git et GitHub :
+Assurent le versionnement, l'historique et le partage du code source.
+
+YAML, JSON et manifestes :
+Les fichiers YAML centralisent les configurations. Chaque exécution importante
+écrit un manifeste JSON avec son statut, sa durée et ses nombres de lignes afin
+de conserver des preuves mesurables.
+
+
+7. DONNÉES SYNTHÉTIQUES
+------------------------
+
+Le générateur simule plusieurs types d'équipements industriels et plusieurs
+états : RUNNING, STOPPED, IDLE et MAINTENANCE. Le schéma canonique comporte des
+identifiants, un timestamp, le site, l'atelier, l'équipement, son type et des
+mesures comme la production, la puissance, l'énergie, la température, la
+pression, la vibration et l'état d'exploitation.
+
+La génération est effectuée par morceaux, ou chunks. Cette méthode permet de
+produire plusieurs millions de lignes sans conserver le dataset complet en
+mémoire. Une seed fixe rend un essai reproductible.
+
+Le générateur injecte volontairement un faible pourcentage de données invalides
+et d'événements tardifs. Cela permet de tester réellement la quarantaine, les
+règles de qualité et le watermark du streaming.
+
+
+8. INDICATEURS PRODUITS
+-----------------------
+
+Les tables Gold fournissent notamment :
+
+- la production totale par équipement, site et jour ;
+- la consommation d'énergie ;
+- la consommation spécifique d'énergie ;
+- la disponibilité des équipements ;
+- le nombre d'alarmes ;
+- les lignes valides et rejetées ;
+- le taux de qualité ;
+- la durée, le statut et le débit des pipelines ;
+- les agrégats du streaming par fenêtre temporelle.
+
+Pour la consommation spécifique, le calcul global est pondéré : énergie totale
+divisée par production totale. Il ne faut pas utiliser une simple moyenne des
+ratios, car elle donnerait le même poids aux petits et aux grands volumes.
+
+
+9. VALIDATION ET PREUVES
+-------------------------
+
+Le projet ne se limite pas à exécuter les scripts. Il vérifie aussi les
+résultats avec :
+
+- des tests unitaires Python ;
+- des tests d'intégration Spark et HDFS ;
+- un pipeline smoke de bout en bout ;
+- des validateurs séparés pour Bronze, Silver, Gold et streaming ;
+- les contrôles de comptes entre les couches ;
+- les manifestes JSON ;
+- les healthchecks des conteneurs ;
+- des benchmarks sur des volumes de 1, 5 et 10 millions de lignes.
+
+Le test de bout en bout le plus récent a traité 500 lignes : 483 lignes ont été
+acceptées en Silver et 17 placées en quarantaine. Le total reste bien égal à
+500. Les traitements Gold et SQL se sont terminés avec le statut SUCCESS.
+
+Le dashboard a également été testé automatiquement : aucune exception, sept
+indicateurs, cinq graphiques et quatre tableaux ont été détectés.
+
+Concernant les benchmarks, Parquet a été plus rapide et plus compact que CSV
+sur les essais effectués. Ces résultats sont mesurés sur mon ordinateur et ne
+doivent pas être généralisés à un cluster de production. Les volumes de 5 et
+10 millions ont été testés jusqu'à Bronze et aux benchmarks, mais pas jusqu'à
+Silver et Gold. Le volume de 20 millions n'a pas été exécuté.
+
+
+10. CE QUE JE DOIS MONTRER PENDANT LA RÉUNION
+----------------------------------------------
+
+Étape 1 — Montrer l'infrastructure :
+
+- http://localhost:9870 : interface HDFS ;
+- montrer un NameNode et deux DataNodes actifs ;
+- http://localhost:8080 : interface Spark Master ;
+- montrer les deux Spark Workers dans l'état ALIVE.
+
+Phrase à dire :
+« Ces nœuds sont distribués logiquement dans des conteneurs, mais ils utilisent
+les ressources d'un seul PC. »
+
+Étape 2 — Montrer la structure du code :
+
+- simulation/ pour la génération batch et streaming ;
+- src/ingestion/ pour le chargement HDFS ;
+- src/bronze/, src/silver/ et src/gold/ pour le pipeline médaillon ;
+- src/streaming/ pour Kafka et Structured Streaming ;
+- sql/ pour les requêtes Spark SQL ;
+- dashboards/ pour le frontend ;
+- tests/ pour les tests ;
+- manifests/ pour les preuves d'exécution ;
+- docs/ pour la documentation.
+
+Étape 3 — Montrer le dashboard :
+
+Ouvrir http://localhost:8501 et expliquer que l'interface lit uniquement les
+tables Gold exportées. Montrer les filtres, la qualité, la production, l'énergie,
+le streaming, le centre de notifications et la performance des pipelines.
+
+Étape 4 — Montrer une notification :
+
+Provoquer une alerte synthétique, montrer l'incident OPEN dans Streamlit puis
+l'e-mail reçu sur http://localhost:8025. Accuser réception et enfin marquer
+l'incident comme résolu. Expliquer le cooldown de dix minutes qui évite le spam.
+
+Étape 5 — Montrer les preuves :
+
+Afficher un manifeste JSON ou le journal d'avancement. Montrer les nombres de
+lignes lues, écrites et rejetées, le statut SUCCESS et la durée du traitement.
+
+Étape 6 — Montrer GitHub :
+
+Afficher l'arborescence du dépôt, le README et l'historique des commits. Expliquer
+que les datasets volumineux, secrets, logs et volumes Docker ne sont pas poussés
+sur GitHub.
+
+
+11. RÉPONSES COURTES AUX QUESTIONS PROBABLES
+---------------------------------------------
+
+Question : Est-ce que les données sont réelles ?
+Réponse : Non. Elles sont exclusivement synthétiques, car je n'ai pas accès aux
+données internes. Leur schéma et leur comportement sont inspirés d'un contexte
+industriel, mais elles ne représentent pas les chiffres de Ciments du Maroc.
+
+Question : Est-ce un vrai cluster distribué ?
+Réponse : C'est un cluster distribué logique et conteneurisé : deux DataNodes et
+deux Spark Workers communiquent sur un réseau Docker, mais tous les conteneurs
+tournent sur un seul ordinateur. Le passage à plusieurs machines est une
+perspective.
+
+Question : Pourquoi utiliser HDFS ?
+Réponse : HDFS permet de montrer le stockage distribué, le découpage en blocs,
+la réplication et l'intégration native avec Spark.
+
+Question : Pourquoi utiliser Spark au lieu de Pandas ?
+Réponse : Pandas travaille principalement sur une seule machine et en mémoire.
+Spark partitionne le travail et l'exécute sur plusieurs Workers. Pandas n'est
+utilisé ici que pour les petites tables déjà agrégées du dashboard.
+
+Question : Pourquoi Kafka ?
+Réponse : Kafka transporte les événements en continu et découple le producteur
+du traitement. Les événements peuvent être relus selon les offsets.
+
+Question : Pourquoi conserver les données rejetées ?
+Réponse : Pour assurer la traçabilité. Une donnée incorrecte ne doit pas
+disparaître ; elle doit être conservée avec la cause du rejet afin de pouvoir
+être analysée ou corrigée.
+
+Question : Pourquoi Streamlit ?
+Réponse : Streamlit permet de construire rapidement une interface Python
+interactive adaptée à un prototype. Pour une production d'entreprise, on
+pourrait connecter les tables Gold à Power BI, Superset ou Grafana.
+
+Question : Est-ce un projet d'intelligence artificielle ?
+Réponse : Non. Le périmètre actuel est l'ingénierie Big Data : ingestion,
+stockage, traitement distribué, qualité, streaming, SQL et visualisation. Aucun
+modèle de Machine Learning n'est inclus.
+
+Question : Comment le projet reprend-il après une panne ?
+Réponse : HDFS conserve les données, Kafka conserve les messages selon sa
+rétention et Structured Streaming utilise des checkpoints. Les étapes batch
+sont traçables par lot et par manifeste, ce qui facilite leur relance.
+
+Question : Quelles sont les limites ?
+Réponse : Le cluster fonctionne sur un seul PC, Kafka ne possède qu'un broker,
+la sécurité et l'observabilité sont simplifiées, et les données sont
+synthétiques. Les benchmarks reflètent uniquement la machine de test.
+
+
+12. CONCLUSION À DIRE
+----------------------
+
+Pour conclure, le projet démontre une chaîne Big Data complète et reproductible,
+depuis la génération de données industrielles synthétiques jusqu'au tableau de
+bord. Il couvre deux modes d'ingestion, batch et streaming, un stockage distribué
+HDFS, des traitements Spark, une architecture médaillon, des contrôles de
+qualité, Spark SQL, des notifications événementielles, des tests, des
+benchmarks et un frontend Streamlit.
+
+La valeur principale du projet n'est pas seulement le nombre de technologies.
+Elle réside dans la cohérence de la chaîne, la traçabilité des exécutions et la
+vérification des invariants de données.
+
+Les prochaines améliorations seraient de déployer les nœuds sur plusieurs
+machines, ajouter l'authentification et le chiffrement, renforcer la supervision,
+répéter les benchmarks et connecter les tables Gold à un outil BI d'entreprise.
+
+
+13. RAPPEL IMPORTANT POUR LA RÉUNION
+-------------------------------------
+
+- Dire « données synthétiques » et non « données de Ciments du Maroc ».
+- Dire « prototype local conteneurisé » et non « plateforme de production ».
+- Dire « Data Lake avec architecture médaillon » et non « Lakehouse ».
+- Ne pas annoncer de Machine Learning ou d'intelligence artificielle.
+- Ne pas dire que les deux DataNodes sont deux machines physiques.
+- Présenter les résultats mesurés avec leurs limites.
+- Montrer d'abord ce qui fonctionne, puis expliquer les perspectives.
+
+
+PHRASE TRÈS COURTE SI L'ENCADRANT DEMANDE UN RÉSUMÉ
+----------------------------------------------------
+
+« J'ai construit un prototype Big Data industriel local qui génère des données
+synthétiques, les ingère par fichiers ou Kafka, les stocke dans HDFS, les traite
+avec Spark selon une architecture Raw-Bronze-Silver-Gold, isole les erreurs en
+quarantaine et affiche les KPI dans un dashboard Streamlit. Toute la plateforme
+est conteneurisée avec Docker, envoie des alertes par e-mail local et est
+validée par des tests, des manifestes et des benchmarks. »

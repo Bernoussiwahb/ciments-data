@@ -20,6 +20,10 @@ flowchart TB
     KAFKA["Kafka KRaft — 3 partitions"] --> STRUCT["Structured Streaming"]
     STRUCT --> SBRONZE["Bronze streaming"]
     STRUCT --> SGOLD["Gold fenêtres 5 min"]
+    STRUCT --> ALERTS["Kafka industrial-alerts"]
+    ALERTS --> NOTIFIER["Service notification"]
+    NOTIFIER --> MAIL["E-mail Mailpit"]
+    NOTIFIER --> NDB["Historique SQLite"]
   end
   GEN --> FILES
   GEN --> PROD --> KAFKA
@@ -27,6 +31,7 @@ flowchart TB
   GOLD --> DASH["Streamlit"]
   GOLD --> BENCH["Benchmarks"]
   SGOLD --> DASH
+  NDB --> DASH
 ```
 
 Cette topologie est distribuée **logiquement** entre conteneurs, mais tous partagent le même HP ZBook. Une panne du PC affecte donc toutes les répliques.
@@ -61,9 +66,14 @@ flowchart LR
   J --> W["Watermark 10 min"] --> F["Fenêtres 5 min"]
   F --> G["Gold streaming append + checkpoint"]
   G --> K["Débit latences production puissance température alarmes"]
+  J --> A["Règles d'alerte configurées"]
+  A --> AT["Topic industrial-alerts"]
+  AT --> N["Déduplication et livraison SMTP"]
 ```
 
 `timestamp` est l’event time contenu dans l’événement ; `processing_time` est l’instant de traitement Spark. La latence est leur différence, bornée à zéro. Le watermark fixe jusqu’où Spark conserve l’état des fenêtres pour accepter des événements tardifs. Un checkpoint HDFS distinct par requête stocke offsets et état ; le supprimer change la sémantique de reprise et doit être volontaire.
+
+Les règles d’alerte évaluent alarm_count, la température et la vibration. Spark publie les événements déclenchés dans un topic séparé. Le service de notification les regroupe pendant un cooldown, les conserve dans SQLite et envoie les niveaux WARNING/CRITICAL par SMTP. Mailpit capture les e-mails de la démonstration sans envoi externe. Le centre Streamlit permet l’acquittement et la résolution.
 
 ## HDFS
 
@@ -132,5 +142,7 @@ Pour la restitution, Streamlit a été retenu : il est versionnable avec le proj
 | Kafka | 1 024 Mio |
 | Driver Spark ponctuel | 1 536 Mio |
 | Dashboard | 512 Mio |
+| Notification service | 256 Mio |
+| Mailpit | 256 Mio |
 
-La somme maximale des services simultanés approche 8 Gio, laissant environ la moitié des 15,84 Gio réels à Windows, Docker Desktop, WSL2 et aux caches. Les limites sont des plafonds et non une réservation garantie.
+Les services persistants avec le dashboard et les notifications totalisent environ 7,75 Gio de plafonds. Avec le Driver Spark ponctuel, le maximum simultané atteint environ 9,25 Gio, laissant une marge à Windows, Docker Desktop, WSL2 et aux caches sur les 15,84 Gio réels. Les limites sont des plafonds et non une réservation garantie.

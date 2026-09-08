@@ -194,6 +194,76 @@ services:
         limits:
           memory: 1024M
 
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    profiles: ["dashboard"]
+    hostname: mailpit
+    networks:
+      - big-data-net
+    restart: unless-stopped
+    volumes:
+      - mailpit-data:/data
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 5000
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: infra/docker/notification/Dockerfile
+    profiles: ["dashboard"]
+    hostname: notification-service
+    networks:
+      - big-data-net
+    restart: unless-stopped
+    volumes:
+      - ./:/opt/project:ro
+      - notification-data:/data
+    ports:
+      - "8085:8085"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_ALERTS_TOPIC: ${KAFKA_ALERTS_TOPIC:-industrial-alerts}
+      KAFKA_ALERTS_DLQ_TOPIC: ${KAFKA_ALERTS_DLQ_TOPIC:-industrial-alerts-dlq}
+      NOTIFICATION_API_HOST: 0.0.0.0
+      NOTIFICATION_API_PORT: 8085
+      NOTIFICATION_DB_PATH: /data/notifications.db
+      NOTIFICATION_COOLDOWN_SECONDS: ${NOTIFICATION_COOLDOWN_SECONDS:-600}
+      NOTIFICATION_EMAIL_ENABLED: ${NOTIFICATION_EMAIL_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SENDER: ${SMTP_SENDER:-alertes@ciments-big-data.local}
+      SMTP_RECIPIENTS: ${SMTP_RECIPIENTS:-encadrement@ciments-big-data.local}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8085/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
   dashboard:
     build:
       context: .
@@ -206,6 +276,11 @@ services:
       - ./:/opt/project:ro
     ports:
       - "8501:8501"
+    environment:
+      NOTIFICATION_API_URL: http://notification-service:8085
+    depends_on:
+      notification-service:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
       interval: 10s
@@ -226,3 +301,5 @@ volumes:
   datanode-1-data:
   datanode-2-data:
   kafka-data:
+  mailpit-data:
+  notification-data:

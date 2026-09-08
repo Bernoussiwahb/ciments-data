@@ -2,6 +2,8 @@ kafka:
   bootstrap_servers_container: kafka:29092
   bootstrap_servers_host: localhost:9092
   topic: industrial-measurements
+  alerts_topic: industrial-alerts
+  alerts_dead_letter_topic: industrial-alerts-dlq
   partitions: 3
   replication_factor: 1
   consumer_group: spark-industrial-measurements

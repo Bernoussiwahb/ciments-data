@@ -1,0 +1,1243 @@
+% !TeX program = pdflatex
+% Rapport de stage professionnel -- Wahb Bernousi -- EMSI 2025-2026
+% Compilation recommandee depuis la racine du depot :
+%   pdflatex -interaction=nonstopmode -output-directory=report report/rapport_stage_big_data.tex
+%   pdflatex -interaction=nonstopmode -output-directory=report report/rapport_stage_big_data.tex
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% -----------------------------------------------------------------------------
+% Encodage, langue et typographie
+% -----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{geometry}
+\geometry{top=2.4cm,bottom=2.4cm,left=2.7cm,right=2.3cm,headheight=15pt}
+\onehalfspacing
+
+% -----------------------------------------------------------------------------
+% Tableaux, figures, couleurs et code
+% -----------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% -----------------------------------------------------------------------------
+% Navigation et mise en page
+% -----------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage{url}
+
+\definecolor{CimentBlue}{HTML}{17365D}
+\definecolor{CimentTeal}{HTML}{167C80}
+\definecolor{CimentOrange}{HTML}{D97706}
+\definecolor{CimentGray}{HTML}{4B5563}
+\definecolor{LightBlue}{HTML}{EAF1F8}
+\definecolor{LightGray}{HTML}{F3F4F6}
+\definecolor{SuccessGreen}{HTML}{1B7F3A}
+\definecolor{WarningOrange}{HTML}{B45309}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=CimentBlue,
+  citecolor=CimentTeal,
+  urlcolor=CimentBlue,
+  pdftitle={Conception et mise en oeuvre d'une plateforme Big Data industrielle},
+  pdfauthor={Wahb Bernousi},
+  pdfsubject={Rapport de stage EMSI 2025-2026},
+  pdfkeywords={Big Data, Hadoop, HDFS, Spark, Kafka, Streamlit, Docker}
+}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{CimentBlue}}
+  {\filleft\Large\chaptername\ \thechapter}
+  {0.7ex}
+  {\titlerule\vspace{1.2ex}\filright\Huge}
+  [\vspace{1ex}\titlerule]
+
+\titleformat{\section}{\Large\bfseries\color{CimentBlue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{CimentTeal}}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Plateforme Big Data industrielle}
+\fancyhead[R]{\small Wahb Bernousi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.25em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.25em,topsep=0.4em}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\emergencystretch}{3em}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\statusok}{\textcolor{SuccessGreen}{\textbf{VALIDATED}}}
+\newcommand{\statusno}{\textcolor{WarningOrange}{\textbf{NOT\_EXECUTED}}}
+\newcommand{\importantbox}[1]{%
+  \begin{center}
+    \setlength{\fboxsep}{9pt}%
+    \colorbox{LightBlue}{\parbox{0.92\textwidth}{#1}}
+  \end{center}}
+
+\lstdefinelanguage{PowerShell}{
+  morekeywords={Set-Location,Copy-Item,Invoke-RestMethod,Start-Process,docker,git,python},
+  sensitive=false,
+  morecomment=[l]{\#},
+  morestring=[b]"
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{LightGray},
+  frame=single,
+  rulecolor=\color{CimentGray!45},
+  numbers=left,
+  numberstyle=\tiny\color{CimentGray},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  keywordstyle=\color{CimentBlue}\bfseries,
+  commentstyle=\color{SuccessGreen},
+  stringstyle=\color{CimentOrange},
+  xleftmargin=1.4em,
+  framexleftmargin=1em
+}
+
+% -----------------------------------------------------------------------------
+% Metadonnees du rapport -- personnaliser ici si necessaire
+% -----------------------------------------------------------------------------
+\newcommand{\StudentName}{Wahb Bernousi}
+\newcommand{\SchoolName}{EMSI -- École Marocaine des Sciences de l'Ingénieur}
+\newcommand{\CompanyName}{Ciments du Maroc}
+\newcommand{\AcademicSupervisor}{Ghezlane Halhoul Merabet}
+\newcommand{\CompanySupervisor}{Hamza Benhadou}
+\newcommand{\AcademicYear}{2025--2026}
+\newcommand{\ReportDate}{Août 2026}
+\newcommand{\ProjectURL}{https://github.com/Bernoussiwahb/ciments-data}
+
+\begin{document}
+\selectlanguage{french}
+
+% =============================================================================
+% Pages preliminaires
+% =============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[CimentBlue] (current page.north west) rectangle ([yshift=-2.1cm]current page.north east);
+    \fill[CimentTeal] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+  \end{tikzpicture}
+
+  \vspace*{0.2cm}
+  \begin{center}
+    {\Large\bfseries\color{white}\SchoolName}\par
+    \vspace{2.2cm}
+
+    {\large RAPPORT DE STAGE}\par
+    \vspace{0.45cm}
+    {\color{CimentTeal}\rule{0.78\textwidth}{1.5pt}}\par
+    \vspace{0.65cm}
+    {\Huge\bfseries\color{CimentBlue}
+      Conception et mise en œuvre d'une plateforme Big Data industrielle\par}
+    \vspace{0.5cm}
+    {\Large\color{CimentGray}
+      pour l'ingestion, le stockage distribué et l'analyse des données de production\par}
+    \vspace{0.7cm}
+    {\large\itshape
+      Cluster local conteneurisé utilisant Hadoop HDFS, Apache Spark et Apache Kafka\par}
+    \vspace{0.65cm}
+    {\color{CimentTeal}\rule{0.78\textwidth}{1.5pt}}\par
+
+    \vfill
+    \begin{tabularx}{0.88\textwidth}{@{}P{0.38\textwidth}Y@{}}
+      \textbf{Réalisé par} & \StudentName \\
+      \textbf{Organisme d'accueil} & \CompanyName \\
+      \textbf{Encadrante académique} & \AcademicSupervisor \\
+      \textbf{Encadrant de stage} & \CompanySupervisor \\
+      \textbf{Année universitaire} & \AcademicYear \\
+    \end{tabularx}
+
+    \vfill
+    \fbox{\parbox{0.86\textwidth}{\centering\small
+      \textbf{Mention de transparence.} Ce travail est un prototype académique local fondé
+      exclusivement sur des données industrielles synthétiques. Il n'utilise aucune donnée
+      interne de \CompanyName, n'est pas déployé en production et ne comporte ni Machine
+      Learning ni intelligence artificielle.}}
+    \vspace{0.8cm}
+
+    {\large \ReportDate}
+  \end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Je remercie Mme \AcademicSupervisor, encadrante académique, pour son suivi pédagogique,
+ainsi que M. \CompanySupervisor, encadrant de stage, pour son accompagnement professionnel.
+Je remercie également les équipes de \CompanyName{} pour le contexte industriel ayant nourri
+la réflexion autour de ce projet. Enfin, j'adresse mes remerciements aux enseignants de
+\SchoolName{} pour les connaissances mobilisées en génie logiciel, bases de données,
+systèmes distribués et conduite de projet.
+
+\chapter*{Déclaration d'intégrité et de confidentialité}
+\addcontentsline{toc}{chapter}{Déclaration d'intégrité et de confidentialité}
+Le présent rapport décrit un prototype pédagogique exécuté sur un ordinateur personnel.
+Les mesures de production, d'énergie, de température, de pression et de vibration sont
+entièrement synthétiques. Les plages physiques sont des hypothèses pédagogiques centralisées
+dans la configuration du projet. Aucun résultat ne doit être interprété comme une donnée
+officielle, un indicateur opérationnel ou une mesure de performance de \CompanyName.
+
+Les résultats de tests et de benchmarks cités correspondent à des exécutions enregistrées
+le 13 août 2026. Les scénarios non exécutés sont identifiés explicitement. Cette séparation
+entre preuve, hypothèse et perspective constitue une exigence méthodologique du projet.
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Ce rapport présente la conception et la mise en œuvre d'une plateforme Big Data industrielle
+locale destinée à démontrer une chaîne de traitement complète sur des données synthétiques
+inspirées d'une cimenterie. L'architecture, conteneurisée avec Docker Compose, associe Hadoop
+HDFS pour le stockage distribué, Apache Spark pour les traitements batch et SQL, Apache Kafka
+et Spark Structured Streaming pour les flux temps réel, ainsi que Streamlit pour la restitution.
+
+Le pipeline batch suit une architecture médaillon : Raw, Bronze, Silver, Quarantaine et Gold.
+Les règles de qualité contrôlent le schéma, les identifiants, les domaines métier, les plages
+physiques et les formules énergétiques sans utiliser l'étiquette d'injection du générateur.
+Sur un lot d'un million de lignes, le pipeline conserve exactement le volume entre Bronze,
+Silver et Quarantaine : 980\,872 lignes valides et 19\,128 rejets. Les KPI Gold sont ensuite
+recalculés par des validateurs indépendants.
+
+Les benchmarks réels montrent, avec deux Workers, un scan et une agrégation de 1 million de
+lignes en 5,580 s pour CSV et 1,214 s pour Parquet. À 10 millions de lignes, les durées sont
+respectivement 13,847 s et 3,103 s, avec un volume Parquet représentant 38,18\,\% de la taille
+CSV. Ces observations démontrent l'intérêt du format colonnaire et du parallélisme, tout en
+restant limitées par un protocole à passage unique sur une seule machine. Le résultat final
+est une plateforme reproductible, testée, traçable et démontrable, dont les limites sont
+explicitement documentées.
+
+\vspace{0.5em}
+\noindent\textbf{Mots-clés :} Big Data, Hadoop, HDFS, Apache Spark, Apache Kafka, Structured
+Streaming, Data Lake, architecture médaillon, qualité des données, Docker, Streamlit.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\selectlanguage{english}
+This report presents the design and implementation of a local industrial Big Data platform
+that demonstrates an end-to-end processing chain using synthetic cement-plant-inspired data.
+The Docker Compose architecture combines Hadoop HDFS for distributed storage, Apache Spark
+for batch and SQL processing, Apache Kafka and Spark Structured Streaming for real-time flows,
+and Streamlit for data presentation.
+
+The batch pipeline follows Raw, Bronze, Silver, Quarantine and Gold layers. Deterministic
+quality rules validate schemas, identifiers, business domains, physical ranges and energy
+formulas without relying on the generator's injection label. On one million records, the
+pipeline preserved the complete input volume: 980,872 valid records and 19,128 quarantined
+records. Real benchmarks also compared CSV and Parquet up to ten million records. The project
+delivers a reproducible, tested and auditable prototype while explicitly documenting its
+single-host architecture, synthetic data and measurement limitations.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} Big Data, Hadoop, HDFS, Apache Spark, Apache Kafka, Structured
+Streaming, Data Lake, medallion architecture, data quality, Docker, Streamlit.
+\selectlanguage{french}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Liste des sigles et acronymes}
+\addcontentsline{toc}{chapter}{Liste des sigles et acronymes}
+\begin{longtable}{P{0.18\textwidth}P{0.72\textwidth}}
+  \toprule
+  \textbf{Sigle} & \textbf{Signification} \\
+  \midrule
+  API & Application Programming Interface \\
+  CSV & Comma-Separated Values \\
+  DQ & Data Quality \\
+  HDFS & Hadoop Distributed File System \\
+  JSONL & JavaScript Object Notation Lines \\
+  KPI & Key Performance Indicator \\
+  KRaft & Kafka Raft metadata mode \\
+  RAM & Random Access Memory \\
+  SQL & Structured Query Language \\
+  UI & User Interface \\
+  WSL2 & Windows Subsystem for Linux version 2 \\
+  \bottomrule
+\end{longtable}
+
+\clearpage
+\pagenumbering{arabic}
+
+% =============================================================================
+\chapter{Introduction générale}
+% =============================================================================
+
+\section{Contexte industriel et numérique}
+Les installations industrielles produisent des séries de mesures hétérogènes : états de
+fonctionnement, volumes produits, énergie, température, pression, vibration ou alarmes. À une
+fréquence élevée et sur plusieurs équipements, le traitement de ces données exige une chaîne
+capable de séparer l'acquisition, le stockage durable, la transformation, le contrôle de
+qualité et la restitution.
+
+Le projet présenté dans ce rapport ne cherche pas à reproduire un système de production réel.
+Il construit un environnement d'apprentissage professionnel dans lequel les propriétés des
+systèmes distribués sont observables : réplication HDFS, parallélisme Spark, partitionnement,
+traitement d'événements Kafka, gestion du temps événement et reprise par checkpoints.
+
+\section{Problématique}
+\importantbox{\textbf{Problématique de référence :} Comment concevoir, sur une infrastructure
+locale conteneurisée, une plateforme Big Data fiable, reproductible et évolutive permettant
+d'ingérer des données industrielles synthétiques en mode batch et en temps réel, de les stocker
+dans un système distribué, de les transformer avec Apache Spark, d'en contrôler la qualité et
+de produire des indicateurs analytiques mesurables ?}
+
+\section{Objectifs}
+Les objectifs opérationnels sont regroupés en six axes :
+\begin{enumerate}
+  \item générer progressivement plusieurs millions de mesures cohérentes, sans charger tout le
+        jeu en mémoire ;
+  \item ingérer les données en batch dans HDFS et traiter des événements en streaming via Kafka ;
+  \item transformer les données avec Spark dans les couches Raw, Bronze, Silver, Quarantaine
+        et Gold ;
+  \item garantir la qualité par des règles déterministes, des invariants de conservation et
+        des validateurs indépendants ;
+  \item mesurer les durées, débits, tailles, latences et effets du format, du partitionnement
+        et du nombre de Workers ;
+  \item restituer les KPI dans un dashboard léger et fournir une documentation permettant la
+        reproduction et la soutenance.
+\end{enumerate}
+
+\section{Organisation du rapport}
+Après la présentation de l'organisme et du cadre du stage, le rapport expose les fondements
+Big Data, la conception de l'architecture, la génération synthétique, les pipelines batch et
+streaming, le dashboard, la stratégie de test, les benchmarks, les difficultés, les limites et
+les perspectives. Les annexes regroupent le schéma de données, les règles de qualité, les
+commandes de reproduction et l'organisation du dépôt.
+
+% =============================================================================
+\chapter{Présentation de l'organisme d'accueil}
+% =============================================================================
+
+\section{Ciments du Maroc}
+Créée en 1951 avec l'usine d'Anza, \CompanyName{} exerce dans le secteur des matériaux de
+construction. L'entreprise fait partie du groupe Heidelberg Materials depuis 2016
+\cite{cimar-histoire,cimar-groupe}. Son activité couvre notamment le ciment, le béton prêt à
+l'emploi et les granulats.
+
+Selon la présentation institutionnelle consultée en août 2026, le groupe dispose d'un maillage
+national de 46 sites : quatre usines de ciment intégrées, quatre centres de broyage, six
+carrières de granulats et trente-deux centrales à béton \cite{cimar-implantations}. Ces chiffres
+décrivent l'entreprise au moment de la consultation ; ils ne constituent pas des données
+utilisées par le prototype.
+
+\section{Lien avec le sujet de stage}
+Une cimenterie constitue un contexte pertinent pour étudier la donnée industrielle : les
+équipements sont nombreux, les variables ont des unités et contraintes physiques distinctes,
+et la production doit être rapprochée de l'énergie, de la disponibilité et des alarmes. Ce
+contexte motive le modèle de données retenu.
+
+La plateforme reste cependant totalement indépendante du système d'information de
+\CompanyName. Aucun accès à des automates, capteurs, historiques, réseaux ou référentiels
+internes n'a été effectué. Les noms de sites et d'équipements générés sont fictifs. Cette
+frontière protège la confidentialité et évite d'attribuer au prototype une portée industrielle
+qu'il ne possède pas.
+
+\section{Enjeux de transformation numérique}
+Dans une perspective générale, la donnée industrielle peut soutenir le suivi de la production,
+de l'énergie et de la disponibilité. Une plateforme fiable doit toutefois résoudre plusieurs
+problèmes avant toute analyse avancée : traçabilité des sources, horodatage, conservation des
+erreurs, calcul distribué, contrôle des formules et reproductibilité. Le stage se concentre sur
+ce socle Big Data ; aucune composante d'intelligence artificielle n'est nécessaire à la
+problématique.
+
+% =============================================================================
+\chapter{Cadrage et démarche de réalisation}
+% =============================================================================
+
+\section{Périmètre fonctionnel}
+Le livrable est un prototype de Data Lake industriel local avec architecture médaillon. Le
+périmètre inclut la génération, HDFS, Spark batch et SQL, Kafka, Structured Streaming, la
+qualité, les manifestes, les benchmarks et Streamlit.
+
+Sont hors périmètre : les données internes, la mise en production, un cluster physique
+multi-serveurs, la haute disponibilité complète, Kerberos, TLS, les ACL d'entreprise, un
+métastore Hive persistant, les formats transactionnels et le Machine Learning.
+
+\section{Démarche incrémentale et preuves}
+La réalisation a suivi onze phases, chacune validée par des commandes, codes de retour,
+manifestes ou contrôles de données. Une fonctionnalité implémentée sans preuve n'est pas
+considérée comme terminée.
+
+\begin{table}[H]
+\centering
+\caption{Synthèse des phases de réalisation}
+\label{tab:phases}
+\begin{tabularx}{\textwidth}{@{}P{0.08\textwidth}Y P{0.20\textwidth}@{}}
+\toprule
+\textbf{Phase} & \textbf{Livrable principal} & \textbf{Statut} \\
+\midrule
+0--1 & Audit, versions, Docker, HDFS, Spark et Kafka & \statusok \\
+2--3 & Modèle de données et générateur chunked & \statusok \\
+4--5 & Pipeline batch, Gold et Spark SQL & \statusok{} à 1M \\
+6 & Kafka et Structured Streaming & \statusok \\
+7 & Tests unitaires et intégration & \statusok \\
+8 & Benchmarks 1M, 5M et 10M & \statusok{} selon matrice \\
+9 & Dashboard Streamlit & \statusok \\
+10--11 & Documentation, rapport et soutenance & \statusok \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contraintes de l'environnement}
+L'exécution s'effectue sous Windows 11 avec Docker Desktop et WSL2. L'audit a mesuré
+15,84 Gio de RAM et douze processeurs logiques, alors que l'hypothèse initiale était proche de
+32 Gio. Le budget a donc été recalé à environ 8 Gio pour les conteneurs. Les jeux sont générés
+par blocs de 50\,000 lignes et les traitements Spark évitent \code{collect()},
+\code{toPandas()} et les UDF Python sur les grands volumes.
+
+% =============================================================================
+\chapter{Fondements technologiques}
+% =============================================================================
+
+\section{Caractéristiques Big Data}
+Le projet illustre les cinq dimensions couramment associées au Big Data.
+
+\begin{table}[H]
+\centering
+\caption{Application des cinq V au prototype}
+\begin{tabularx}{\textwidth}{@{}P{0.16\textwidth}Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Manifestation dans le projet} \\
+\midrule
+Volume & Génération et traitements réels jusqu'à 10 millions de lignes ; conception chunked. \\
+Vélocité & Événements Kafka, micro-batches, latence, watermark et fenêtres temporelles. \\
+Variété & CSV, JSONL, messages JSON, Parquet, mesures numériques et états métier. \\
+Véracité & Treize familles de règles, quarantaine, validateurs et invariants de conservation. \\
+Valeur & KPI de production, énergie, disponibilité, qualité, alarmes et performance pipeline. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Un million de lignes ne justifie pas à lui seul un cluster Big Data. La valeur pédagogique
+réside dans l'architecture, les mécanismes distribués et la capacité à monter en volume sans
+changer de chaîne de traitement.
+
+\section{Hadoop et HDFS}
+HDFS sépare la gestion du namespace et le stockage des blocs \cite{hadoop-doc}. Le NameNode
+conserve les métadonnées et la localisation, tandis que deux DataNodes stockent les blocs dans
+des volumes Docker distincts. Le facteur de réplication 2 permet d'observer la duplication
+logique. Il ne protège pas contre la perte du PC ou du disque physique commun.
+
+YARN n'est pas utilisé : Spark fonctionne en mode Standalone. Ce choix réduit le nombre de
+services et la consommation mémoire, tout en conservant la séparation Master/Workers et
+l'accès distribué à HDFS.
+
+\section{Apache Spark}
+Spark 3.5.8 traite les données via des DataFrames et des fonctions natives \cite{spark-doc}.
+Les transformations sont paresseuses jusqu'à une action. Les projections et filtres sont
+généralement étroits, tandis que les agrégations, jointures et repartitionnements peuvent
+provoquer un shuffle. Le projet expose \code{explain()} pour observer les scans, filtres,
+échanges et stratégies d'agrégation.
+
+Le format Parquet apporte une compression colonne, la projection des colonnes, le
+\emph{predicate pushdown} et, lorsqu'il est combiné à des partitions par date, le
+\emph{partition pruning}. Ces mécanismes sont vérifiés par les benchmarks.
+
+\section{Apache Kafka et Structured Streaming}
+Kafka 3.9.2 fonctionne ici en mode KRaft, sans ZooKeeper \cite{kafka-kraft}. Un topic de trois
+partitions reçoit les événements, avec \code{equipment_id} comme clé logique. Le broker unique
+et la réplication 1 conviennent à une démonstration locale mais n'apportent aucune haute
+disponibilité Kafka.
+
+Structured Streaming applique un schéma explicite, distingue le temps événement du temps de
+traitement, maintient un watermark de dix minutes et agrège dans des fenêtres de cinq minutes.
+Deux checkpoints HDFS indépendants conservent offsets et états de requête.
+
+\section{Choix de la couche de restitution}
+Streamlit a été retenu face à Superset et Power BI. Il est versionné avec le dépôt, démarre dans
+un conteneur de 512 Mio et suffit pour explorer les petites tables Gold exportées. Superset
+aurait ajouté plusieurs services de métadonnées ; Power BI aurait réduit la reproductibilité
+Docker. Le dashboard est le front-end de restitution, mais le cœur du projet reste la chaîne
+Big Data.
+
+% =============================================================================
+\chapter{Architecture de la solution}
+% =============================================================================
+
+\section{Vue globale}
+La figure~\ref{fig:architecture-globale} sépare les sources synthétiques, le pipeline batch,
+le pipeline streaming et les consommateurs analytiques.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.75cm and 0.8cm,
+  box/.style={draw=CimentBlue,rounded corners,fill=LightBlue,minimum height=0.9cm,
+              minimum width=2.0cm,align=center,font=\small},
+  stream/.style={draw=CimentTeal,rounded corners,fill=CimentTeal!10,minimum height=0.9cm,
+                 minimum width=2.0cm,align=center,font=\small},
+  sink/.style={draw=CimentOrange,rounded corners,fill=CimentOrange!10,minimum height=0.9cm,
+               minimum width=2.0cm,align=center,font=\small},
+  arrow/.style={-{Latex[length=2.2mm]},thick,CimentGray}
+]
+\node[box] (gen) {Générateur\\chunked};
+\node[box,right=of gen] (files) {CSV / JSONL};
+\node[box,right=of files] (raw) {HDFS Raw};
+\node[box,right=of raw] (bronze) {Bronze\\Parquet};
+\node[box,right=of bronze] (silver) {Silver\\valide};
+\node[box,below=of silver] (quar) {Quarantaine};
+\node[box,right=of silver] (gold) {Gold KPI};
+\node[stream,below=1.6cm of files] (producer) {Producteur};
+\node[stream,right=of producer] (kafka) {Kafka KRaft};
+\node[stream,right=of kafka] (ss) {Structured\\Streaming};
+\node[stream,right=of ss] (sgold) {Gold\\streaming};
+\node[sink,right=1.2cm of gold] (dash) {Dashboard\\Streamlit};
+\node[sink,above=of dash] (sql) {Spark SQL};
+\draw[arrow] (gen)--(files);
+\draw[arrow] (files)--(raw);
+\draw[arrow] (raw)--(bronze);
+\draw[arrow] (bronze)--(silver);
+\draw[arrow] (bronze)--(quar);
+\draw[arrow] (silver)--(gold);
+\draw[arrow] (quar.east)-| (gold.south);
+\draw[arrow] (gen.south) |- (producer.west);
+\draw[arrow] (producer)--(kafka);
+\draw[arrow] (kafka)--(ss);
+\draw[arrow] (ss)--(sgold);
+\draw[arrow] (gold)--(dash);
+\draw[arrow] (gold.east) |- (sql.west);
+\draw[arrow] (sgold.east) -| (dash.south);
+\end{tikzpicture}}
+\caption{Architecture globale du prototype}
+\label{fig:architecture-globale}
+\end{figure}
+
+\section{Architecture HDFS et Spark}
+Le cluster est distribué logiquement entre conteneurs. Le NameNode et les deux DataNodes
+constituent le stockage. Le driver \code{spark-submit} dialogue avec un Master et deux Workers,
+chacun configuré avec deux cœurs et 1,5 Gio de mémoire utilisable.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1cm and 1.4cm,
+  n/.style={draw=CimentBlue,rounded corners,fill=LightBlue,minimum width=3.1cm,
+            minimum height=1cm,align=center},
+  a/.style={-{Latex},thick,CimentGray}
+]
+\node[n] (driver) {Driver Spark\\1 Gio};
+\node[n,right=of driver] (master) {Spark Master};
+\node[n,above right=0.7cm and 1.2cm of master] (w1) {Worker 1\\2 cœurs / 1,5 Gio};
+\node[n,below right=0.7cm and 1.2cm of master] (w2) {Worker 2\\2 cœurs / 1,5 Gio};
+\node[n,right=2cm of w1] (dn1) {DataNode 1};
+\node[n,right=2cm of w2] (dn2) {DataNode 2};
+\node[n,right=1.4cm of master] (nn) {NameNode};
+\draw[a] (driver)--(master);
+\draw[a] (master)--(w1);
+\draw[a] (master)--(w2);
+\draw[a] (w1)--(dn1);
+\draw[a] (w2)--(dn2);
+\draw[a,dashed] (nn)--(dn1);
+\draw[a,dashed] (nn)--(dn2);
+\draw[<->,thick,CimentTeal] (dn1)--node[right]{réplication 2}(dn2);
+\end{tikzpicture}
+\caption{Distribution logique du calcul et du stockage sur un seul hôte}
+\label{fig:hdfs-spark}
+\end{figure}
+
+\section{Architecture médaillon}
+\begin{table}[H]
+\centering
+\caption{Responsabilité des couches de données}
+\label{tab:medaillon}
+\begin{tabularx}{\textwidth}{@{}P{0.18\textwidth}Y P{0.22\textwidth}@{}}
+\toprule
+\textbf{Couche} & \textbf{Rôle} & \textbf{Format / invariant} \\
+\midrule
+Raw & Conservation des fichiers sources sans transformation & CSV/JSONL ; octets vérifiés \\
+Bronze & Schéma source, provenance et partitions événement & Parquet Snappy ; Raw = Bronze \\
+Silver & Types, normalisation, dédoublonnage et règles qualité & Parquet ; données valides \\
+Quarantaine & Conservation des rejets et de leurs causes & Bronze = Silver + rejets \\
+Gold & Agrégats et KPI destinés à SQL et au dashboard & Parquet ; recalcul indépendant \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'appellation retenue est \textbf{Data Lake avec architecture médaillon}. Le projet ne revendique
+pas les transactions ACID, le \emph{time travel} ou la concurrence d'écriture caractéristiques
+d'un Lakehouse transactionnel.
+
+\section{Budget mémoire}
+\begin{table}[H]
+\centering
+\caption{Limites mémoire définies dans Docker Compose}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Composant} & \textbf{Limite} \\
+\midrule
+NameNode & 768 Mio \\
+Deux DataNodes & $2 \times 512$ Mio \\
+Spark Master & 512 Mio \\
+Deux Spark Workers & $2 \times 1\,792$ Mio \\
+Kafka & 1\,024 Mio \\
+Driver Spark ponctuel & 1\,536 Mio \\
+Dashboard & 512 Mio \\
+\midrule
+Total maximal approché & 8 Gio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\chapter{Modèle et génération des données synthétiques}
+% =============================================================================
+
+\section{Principe de transparence}
+Le générateur ne cherche pas à reproduire les paramètres confidentiels d'une usine réelle.
+Il simule neuf familles d'équipements : broyeur cru, four rotatif, refroidisseur de clinker,
+broyeur ciment, convoyeur, ventilateur, pompe, silo et moteur industriel. Les intervalles sont
+configurés dans \code{config/equipment_ranges.yml} et identifiés comme hypothèses pédagogiques.
+
+\section{Cohérence métier}
+La génération ne consiste pas en variables aléatoires indépendantes. L'état de fonctionnement
+pilote la production et les capteurs. Pour un pas de temps $\Delta t$ exprimé en heures :
+\begin{align}
+E_{kWh} &\approx P_{kW} \times \Delta t, \\
+Q_{t} &\approx D_{t/h} \times \Delta t, \\
+C_{sp} &= \frac{\sum E_{kWh}}{\sum Q_t}\quad\text{si }\sum Q_t>0.
+\end{align}
+Pour une mesure d'une minute, $E \approx P/60$ et $Q \approx D/60$. Hors état
+\code{RUNNING}, le débit et la production sont nuls. La consommation spécifique agrégée est
+pondérée ; une moyenne simple de ratios individuels serait mathématiquement incorrecte.
+
+\section{Génération progressive et reproductible}
+Les lignes sont produites par chunks et écrites progressivement. La mémoire dépend donc de la
+taille du chunk, pas du volume total. Une seed fixe rend chaque scénario reproductible. Le
+générateur accepte notamment le volume, le nombre d'équipements, les sites, la période, la
+fréquence, la taille des chunks, le format, le nombre de fichiers et le taux d'erreurs.
+
+\section{Injection contrôlée d'erreurs}
+Un taux paramétrable injecte des doublons, valeurs nulles, négatifs interdits, états inconnus,
+identifiants incorrects, incohérences de formule, dates et valeurs physiques impossibles.
+L'étiquette \code{data_quality_flag} sert uniquement à auditer la génération ; le pipeline
+Silver ne l'utilise jamais pour décider si une ligne est valide.
+
+Une alarme ou une valeur rare mais située dans la plage autorisée reste un événement métier.
+Cette distinction évite de confondre qualité de la donnée et comportement inhabituel de
+l'équipement.
+
+% =============================================================================
+\chapter{Pipeline batch et qualité}
+% =============================================================================
+
+\section{Ingestion Raw}
+Les fichiers locaux sont copiés vers HDFS sous un identifiant de lot. L'ingestion vérifie le
+nombre de fichiers, le volume, les lignes et les empreintes SHA-256. Aucun cast ni correction
+n'est effectué : Raw conserve la source telle qu'elle a été reçue.
+
+\section{Construction Bronze}
+Bronze lit les champs comme chaînes afin de ne pas transformer prématurément une valeur
+incorrecte en \code{NULL}. Il ajoute la provenance, l'instant d'ingestion, le lot, le pipeline
+et les partitions \code{event_year}, \code{event_month} et \code{event_day}. L'écriture utilise
+Parquet avec compression Snappy.
+
+\section{Silver, règles et quarantaine}
+Silver caste les types, normalise les valeurs, déduplique par \code{measurement_id} et applique
+des expressions Spark natives. Les treize familles de règles portent sur les champs requis,
+timestamps, identifiants, référentiels, états, nombres, négatifs, plages physiques, production,
+maintenance, énergie, énergie spécifique et doublons.
+
+Chaque rejet conserve les données d'origine sérialisées, la règle, le code d'erreur, le message,
+la sévérité, l'instant de rejet, le lot et le pipeline. Si une ligne viole plusieurs règles,
+elle reste comptée une seule fois, avec une liste des problèmes et une cause prioritaire
+déterministe.
+
+\importantbox{\textbf{Invariant principal :}
+\[\text{Bronze} = \text{Silver valide} + \text{Quarantaine}.\]
+Sur le lot 1M : $1\,000\,000 = 980\,872 + 19\,128$.}
+
+\section{Couche Gold}
+Gold agrège uniquement les données Silver et réintègre le compte des rejets pour les indicateurs
+de qualité. Les tables produites couvrent l'équipement par heure et par jour, le site par jour,
+la qualité, les alarmes et la performance des pipelines.
+
+La disponibilité est calculée par :
+\begin{equation}
+\text{Disponibilité}=
+\frac{T_{RUNNING}}{T_{RUNNING}+T_{STOPPED}+T_{IDLE}}.
+\end{equation}
+La maintenance planifiée est exclue du temps requis ; \code{IDLE} reste inclus, car l'équipement
+est disponible mais non productif.
+
+\section{Spark SQL}
+Les tables externes Parquet sont créées puis réparées avec \code{MSCK REPAIR TABLE} afin de
+découvrir les partitions. Dix requêtes produisent les classements de production et d'énergie,
+la consommation spécifique pondérée, les arrêts, les rejets, la disponibilité, les alarmes,
+les tendances et la maintenance. Le fichier principal a exécuté onze instructions mesurées en
+18,314 s sur le lot 1M.
+
+% =============================================================================
+\chapter{Pipeline streaming}
+% =============================================================================
+
+\section{Flux Kafka}
+Le producteur émet des messages JSON à un débit configurable. La clé d'événement est
+\code{equipment_id}, ce qui maintient l'ordre relatif d'un équipement dans une partition. Un
+taux d'événements tardifs et un décalage contrôlé permettent de démontrer la gestion du temps
+événement.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1cm,
+  n/.style={draw=CimentTeal,rounded corners,fill=CimentTeal!10,minimum width=2.7cm,
+            minimum height=1cm,align=center},
+  a/.style={-{Latex},thick,CimentGray}
+]
+\node[n] (p) {Producteur\\event time};
+\node[n,right=of p] (k) {Kafka\\3 partitions};
+\node[n,right=of k] (parse) {Schéma JSON\\explicite};
+\node[n,right=of parse] (wm) {Watermark\\10 minutes};
+\node[n,right=of wm] (win) {Fenêtres\\5 minutes};
+\node[n,right=of win] (g) {Gold streaming\\+ checkpoint};
+\draw[a] (p)--(k);
+\draw[a] (k)--(parse);
+\draw[a] (parse)--(wm);
+\draw[a] (wm)--(win);
+\draw[a] (win)--(g);
+\end{tikzpicture}}
+\caption{Traitement des événements en temps réel}
+\label{fig:streaming}
+\end{figure}
+
+\section{Event time, watermark et fenêtres}
+Le champ \code{timestamp} représente le temps où l'événement est supposé avoir eu lieu. Spark
+ajoute le temps de traitement et calcule une latence bornée à zéro. Le watermark indique
+jusqu'où l'état des fenêtres doit être conservé afin d'accepter les événements tardifs. Il ne
+supprime pas arbitrairement les données ; son effet dépend de la progression du temps événement
+maximum et du mode de sortie.
+
+Les fenêtres de cinq minutes calculent le nombre de messages, le débit normalisé, la latence
+moyenne et maximale, ainsi que des agrégats de production, puissance, température et alarmes.
+
+\section{Checkpoints et reprise}
+Deux requêtes écrivent respectivement Bronze streaming et Gold streaming, chacune avec un
+checkpoint HDFS propre. Le checkpoint enregistre les offsets consommés et l'état nécessaire
+aux agrégations. Sa suppression modifie la sémantique de reprise ; elle n'est effectuée que
+volontairement lors d'une réinitialisation de démonstration.
+
+\section{Validation réelle}
+Le premier scénario a produit 80 messages Bronze et 62 agrégats de fenêtres, avec validation
+réussie. Une relance après correction de la collecte des métriques a envoyé 40 messages en
+2,001 s ; le manifeste a enregistré 40 entrées et un watermark, puis le validateur a confirmé
+40 lignes Bronze et 28 agrégats.
+
+% =============================================================================
+\chapter{Restitution et observabilité}
+% =============================================================================
+
+\section{Dashboard Streamlit}
+Les tables Gold, suffisamment compactes, sont exportées depuis HDFS vers des CSV locaux. Le
+dashboard ne charge jamais le million de mesures détaillées. Il affiche :
+\begin{itemize}
+  \item les volumes Raw, Bronze, Silver, Quarantaine et Gold ;
+  \item le taux de validité et les causes de rejet ;
+  \item la production, l'énergie et la consommation spécifique pondérée ;
+  \item la disponibilité, les alarmes et la maintenance ;
+  \item les durées de pipeline, le débit et les latences streaming ;
+  \item des filtres de date, site, atelier, équipement, type et état lorsque la table le permet.
+\end{itemize}
+
+L'export réel contient 1\,597 lignes agrégées. Le conteneur a été contrôlé \code{healthy},
+l'endpoint Streamlit a répondu \code{ok} et la page HTTP a retourné le statut 200. Cette
+interface constitue le front-end du projet.
+
+\section{Manifestes d'exécution}
+Chaque programme écrit un manifeste JSON comprenant un identifiant de run, le pipeline, les
+horodatages, la durée, les lignes lues, écrites et rejetées, le statut, les paramètres et le
+message d'erreur éventuel. Cette approche fournit une traçabilité légère sans introduire un
+outil d'orchestration supplémentaire.
+
+\section{Interfaces techniques}
+Les interfaces locales principales sont : NameNode sur le port 9870, Spark Master sur 8080,
+Workers sur 8081 et 8082, Kafka hôte sur 9092 et Streamlit sur 8501. Les interfaces HDFS et
+Spark servent de preuves visuelles pendant la démonstration, tandis que les manifestes restent
+les preuves auditables.
+
+% =============================================================================
+\chapter{Tests et validation}
+% =============================================================================
+
+\section{Stratégie de test}
+La validation combine quatre niveaux :
+\begin{enumerate}
+  \item tests unitaires Python sur la génération, les formules, les règles et les manifestes ;
+  \item validateurs Spark indépendants par couche ;
+  \item tests d'intégration sur HDFS, Spark, Kafka et le pipeline complet ;
+  \item contrôles opérationnels des services et interfaces.
+\end{enumerate}
+
+\section{Résultats des tests}
+\begin{table}[H]
+\centering
+\caption{Principales preuves de validation}
+\begin{tabularx}{\textwidth}{@{}P{0.30\textwidth}Y P{0.17\textwidth}@{}}
+\toprule
+\textbf{Contrôle} & \textbf{Résultat observé} & \textbf{Statut} \\
+\midrule
+Tests unitaires & 9 tests réussis en 0,16 s & \statusok \\
+HDFS & 2 DataNodes vivants, réplication moyenne 2,0, fsck HEALTHY & \statusok \\
+Spark vers HDFS & 1\,000 lignes, somme des ID 499\,500, deux Workers utilisés & \statusok \\
+Pipeline smoke & 500 Bronze, 483 Silver, 17 rejets, Gold et SQL réussis & \statusok \\
+Invariant Silver & 980\,872 + 19\,128 = 1\,000\,000 & \statusok \\
+Validation Gold & Recalcul indépendant des agrégats principaux & \statusok \\
+Streaming & Deux scénarios Kafka--Spark validés & \statusok \\
+Dashboard & Conteneur sain, endpoint ok, HTTP 200 & \statusok \\
+Régression IA & Aucun modèle ou code IA dans le périmètre actif & \statusok \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Validation par invariants}
+Les tests ne se limitent pas à vérifier qu'un script se termine sans erreur. Les validateurs
+recalculent les volumes et indicateurs à partir des couches précédentes. Les invariants les
+plus importants sont : Raw = Bronze ; Bronze = Silver + Quarantaine ; absence de doublons
+résiduels ; respect du schéma ; cohérence des agrégats de production et d'énergie ; checkpoints
+et sorties streaming accessibles.
+
+% =============================================================================
+\chapter{Benchmarks et analyse des résultats}
+% =============================================================================
+
+\section{Protocole}
+Les mesures ont été exécutées le 13 août 2026 sur un Intel Core i7-9750H, douze processeurs
+logiques et 15,84 Gio de RAM. Spark 3.5.8 utilisait des exécuteurs d'un cœur et 1 Gio, huit
+partitions de shuffle, HDFS 3.4.2 avec deux DataNodes, et des datasets synthétiques comprenant
+90 équipements, trois sites et 2\,\% d'injections invalides.
+
+Chaque scénario n'a fait l'objet que d'un passage. Les durées incluent la planification, les
+E/S HDFS et l'action Spark, avec un cluster déjà démarré. Les résultats sont donc des mesures
+du prototype, non un benchmark matériel universel.
+
+\section{Montée en volume}
+\begin{table}[H]
+\centering
+\caption{Résultats réels avec deux Spark Workers}
+\label{tab:volume-results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\textbf{Volume} & \textbf{Génération} & \textbf{HDFS Raw} & \textbf{Bronze} &
+\textbf{CSV scan} & \textbf{Parquet scan} & \textbf{CSV} & \textbf{Parquet} \\
+ & \textbf{(s)} & \textbf{(s)} & \textbf{(s)} & \textbf{(s)} & \textbf{(s)} &
+\textbf{(Mio)} & \textbf{(Mio)} \\
+\midrule
+1M  & 30,710  & 21,866  & 31,722  & 5,580  & 1,214 & 208,794   & 80,021 \\
+5M  & 152,089 & 94,270  & 101,494 & 11,305 & 2,885 & 1\,044,388 & 399,469 \\
+10M & 313,044 & 177,086 & 161,533 & 13,847 & 3,103 & 2\,088,119 & 797,336 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.92\textwidth,
+  height=7.3cm,
+  bar width=16pt,
+  ylabel={Durée (secondes)},
+  symbolic x coords={1M,5M,10M},
+  xtick=data,
+  ymin=0,
+  enlarge x limits=0.22,
+  legend style={at={(0.5,-0.17)},anchor=north,legend columns=2},
+  nodes near coords,
+  nodes near coords align={vertical},
+  every node near coord/.append style={font=\scriptsize},
+  grid=major,
+  grid style={dashed,gray!30}
+]
+\addplot[fill=CimentBlue!75] coordinates {(1M,5.580) (5M,11.305) (10M,13.847)};
+\addplot[fill=CimentTeal!75] coordinates {(1M,1.214) (5M,2.885) (10M,3.103)};
+\legend{CSV,Parquet}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparaison réelle des scans CSV et Parquet -- un passage par scénario}
+\label{fig:csv-parquet}
+\end{figure}
+
+À 5M, Parquet est 3,92 fois plus rapide que CSV et représente 38,25\,\% de sa taille. À 10M,
+il est 4,46 fois plus rapide et représente 38,18\,\% de la taille CSV. Les gains s'expliquent
+par le format colonnaire, la compression et la réduction des données lues. Le cache HDFS/OS et
+le nombre de fichiers influencent également les résultats ; le débit superlinéaire observé ne
+doit pas être généralisé.
+
+\section{Effet du nombre de Workers}
+\begin{table}[H]
+\centering
+\caption{Comparaison 1 Worker / 2 Workers sur 1M lignes}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Ressources} & \textbf{CSV scan (s)} & \textbf{Parquet scan (s)} &
+\textbf{Écriture Parquet (s)} \\
+\midrule
+1 Worker  & 7,561 & 1,664 & 23,903 \\
+2 Workers & 5,580 & 1,214 & 14,524 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le second Worker réduit le scan CSV de 26,2\,\% et l'écriture Parquet de 39,2\,\% dans cette
+exécution. Cela prouve l'utilisation de plusieurs exécuteurs, mais pas une scalabilité linéaire :
+les Workers partagent le CPU, le disque, le réseau virtuel et le cache du même ordinateur.
+
+\section{Partitionnement}
+À 10M, le filtre sur le jour 30 a pris 0,405 s sur le dataset partitionné contre 1,551 s sur le
+dataset non partitionné. À 5M, les durées étaient 0,360 s et 1,219 s. Ces résultats sont
+cohérents avec le \emph{partition pruning}, mais l'ordre des actions et le cache imposent de
+les interpréter comme des observations ponctuelles.
+
+\section{Résultats du pipeline 1M}
+\begin{table}[H]
+\centering
+\caption{Durées issues des manifestes du pipeline 1M}
+\begin{tabularx}{0.86\textwidth}{@{}Y r P{0.34\textwidth}@{}}
+\toprule
+\textbf{Étape} & \textbf{Durée (s)} & \textbf{Volume} \\
+\midrule
+Génération chunked & 30,710 & 1\,000\,000 écrites \\
+Validation locale & 20,478 & 19\,129 classées invalides \\
+Ingestion HDFS Raw & 21,866 & 1\,000\,000 \\
+Bronze & 31,722 & 1\,000\,000 \\
+Silver & 97,940 & 980\,872 valides ; 19\,128 rejets \\
+Gold & 38,742 & 18\,241 lignes agrégées \\
+Validation Silver & 24,346 & Conservation réussie \\
+Validation Gold & 16,726 & Recalculs réussis \\
+Spark SQL & 18,314 & 11 instructions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'écart d'une ligne entre le validateur local (19\,129) et Spark (19\,128) provient du choix
+canonique lors du dédoublonnage distribué. L'invariant du pipeline Spark reste exact.
+
+\section{Périmètre non exécuté}
+Silver, Gold et SQL ont été exécutés de bout en bout à 1M. À 5M et 10M, seuls la génération,
+Raw, Bronze et les scénarios de benchmark ont été exécutés. Le scénario 20M est
+\statusno. Aucune durée ou taille n'est extrapolée pour ces traitements.
+
+% =============================================================================
+\chapter{Difficultés, décisions et limites}
+% =============================================================================
+
+\section{Difficultés rencontrées}
+\begin{longtable}{P{0.29\textwidth}P{0.31\textwidth}P{0.31\textwidth}}
+\caption{Problèmes rencontrés et corrections appliquées}\label{tab:difficulties}\\
+\toprule
+\textbf{Difficulté} & \textbf{Impact} & \textbf{Correction} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Difficulté} & \textbf{Impact} & \textbf{Correction} \\
+\midrule
+\endhead
+RAM réelle inférieure à l'hypothèse & Risque de saturation de Windows/WSL2 & Budget Compose réduit, chunks et exécuteurs 1 Gio \\
+Configuration HDFS minimale & Démarrage et réplication à fiabiliser & Images et fichiers de configuration explicites \\
+Connecteur Spark--Kafka & Téléchargement Ivy et dépendances & Cache Ivy isolé dans \code{/tmp/.ivy2} \\
+Partitions SQL invisibles & Tables externes initialement vides & Ajout de \code{MSCK REPAIR TABLE} \\
+Colonne streaming structurée & Export CSV Streamlit impossible & Aplatissement en \code{window_start} et \code{window_end} \\
+Métriques micro-batch & Dernier batch inactif non représentatif & Somme des entrées de \code{recentProgress} \\
+\bottomrule
+\end{longtable}
+
+\section{Limites techniques}
+Le prototype utilise un seul hôte, un NameNode unique et un broker Kafka unique. Il n'inclut
+ni TLS, ni ACL, ni Kerberos, ni orchestration de production, ni métastore persistant. Les
+benchmarks reposent sur un passage par scénario. Les données sont synthétiques et ne permettent
+pas de conclure sur une cimenterie réelle.
+
+La réplication HDFS entre deux conteneurs démontre la mécanique de stockage, mais les volumes
+reposent sur le même ordinateur. De même, deux Workers Spark démontrent le parallélisme logique,
+pas la résilience physique d'un cluster multi-hôtes.
+
+\section{Choix assumés}
+Hive n'a pas été ajouté, car son coût opérationnel et mémoire n'était pas justifié pour des
+tables externes recréées à chaque session. Delta Lake, Iceberg et Hudi n'ont pas été retenus,
+faute d'exigence ACID, de mises à jour concurrentes ou de \emph{time travel}. Cette sobriété
+réduit le risque et maintient une architecture explicable dans un stage de deux mois.
+
+% =============================================================================
+\chapter{Perspectives}
+% =============================================================================
+
+\section{Renforcement expérimental}
+La première amélioration consisterait à effectuer un warm-up, randomiser l'ordre des scénarios
+et répéter chaque benchmark au moins cinq fois afin de calculer moyenne, médiane, écart-type et
+intervalle de confiance. Sur une machine adaptée, Silver et Gold pourraient être exécutés à
+5M et 10M, puis le scénario 20M pourrait être tenté sans compromettre la stabilité de l'hôte.
+
+\section{Évolution vers une plateforme distribuée}
+Un déploiement multi-hôtes permettrait de mesurer la tolérance aux pannes réelle, le coût réseau
+et l'ajout de Workers indépendants. Il faudrait alors ajouter haute disponibilité du NameNode,
+plusieurs brokers Kafka, réplication adaptée, observabilité centralisée et tests de panne
+contrôlée.
+
+\section{Industrialisation}
+Une trajectoire d'industrialisation inclurait l'orchestration, un registre de schémas, un
+métastore persistant, Prometheus/Grafana, la gestion des secrets, le chiffrement, l'authentification,
+les autorisations et une stratégie de sauvegarde. Un format transactionnel ne deviendrait
+pertinent que si des mises à jour, suppressions, transactions ou lectures temporelles étaient
+réellement requises.
+
+% =============================================================================
+\chapter{Conclusion générale}
+% =============================================================================
+
+Ce stage a abouti à une plateforme Big Data locale cohérente et démontrable. HDFS distribue et
+réplique le stockage entre deux DataNodes ; Spark exécute les transformations sur deux Workers ;
+Kafka et Structured Streaming traitent des événements avec event time, watermark, fenêtres et
+checkpoints ; le dashboard restitue les tables Gold sans charger les données détaillées.
+
+La qualité constitue un résultat central. Le pipeline ne se contente pas de transformer des
+fichiers : il préserve la source, conserve les rejets, documente leurs causes et vérifie des
+invariants quantitatifs. Sur un million de lignes, toutes les données Bronze se retrouvent
+exactement dans Silver ou en quarantaine. Les agrégats Gold sont recalculés indépendamment.
+
+Les benchmarks jusqu'à dix millions de lignes confirment l'intérêt de Parquet et montrent un
+gain observable avec deux Workers. Leur interprétation reste volontairement prudente en raison
+du passage unique et de l'hôte partagé. Le projet répond ainsi à la problématique par une
+architecture fiable, reproductible et évolutive dans les limites annoncées, sans données
+internes et sans résultat fabriqué.
+
+% =============================================================================
+% Annexes
+% =============================================================================
+\appendix
+
+\chapter{Schéma principal des mesures}
+\small
+\begin{longtable}{P{0.29\textwidth}P{0.13\textwidth}P{0.12\textwidth}P{0.36\textwidth}}
+\caption{Dictionnaire synthétique des vingt champs sources}\label{tab:data-dictionary}\\
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Unité} & \textbf{Description} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Unité} & \textbf{Description} \\
+\midrule
+\endhead
+\code{measurement_id} & string & -- & Identifiant unique et déterministe \\
+\code{timestamp} & timestamp & UTC & Temps événement ISO 8601 \\
+\code{site_id} & string & -- & Site synthétique \\
+\code{workshop_id} & string & -- & Atelier simulé \\
+\code{equipment_id} & string & -- & Équipement synthétique unique \\
+\code{equipment_type} & string & -- & L'un des neuf types configurés \\
+\code{operating_state} & string & -- & RUNNING, STOPPED, IDLE ou MAINTENANCE \\
+\code{production_rate_tph} & double & t/h & Débit instantané \\
+\code{production_tonnes} & double & t & Production pendant l'intervalle \\
+\code{electrical_power_kw} & double & kW & Puissance moyenne \\
+\code{electrical_energy_kwh} & double & kWh & Énergie pendant l'intervalle \\
+\code{specific_energy_kwh_t} & double & kWh/t & Énergie divisée par production \\
+\code{temperature_c} & double & $^\circ$C & Température synthétique \\
+\code{pressure_bar} & double & bar & Pression synthétique \\
+\code{vibration_mm_s} & double & mm/s & Vibration synthétique \\
+\code{current_ampere} & double & A & Courant électrique \\
+\code{rotation_speed_rpm} & double & tr/min & Vitesse de rotation \\
+\code{alarm_count} & integer & nombre & Alarmes métier \\
+\code{maintenance_flag} & boolean & -- & Cohérent avec MAINTENANCE \\
+\code{data_quality_flag} & string & -- & Audit d'injection, jamais critère de validation \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\chapter{Catalogue des règles de qualité}
+\small
+\begin{longtable}{P{0.12\textwidth}P{0.25\textwidth}P{0.29\textwidth}P{0.24\textwidth}}
+\caption{Règles conduisant à la quarantaine}\label{tab:dq-rules}\\
+\toprule
+\textbf{ID} & \textbf{Champ / domaine} & \textbf{Condition de validité} & \textbf{Cause de rejet} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Champ / domaine} & \textbf{Condition de validité} & \textbf{Cause de rejet} \\
+\midrule
+\endhead
+DQ-001 & Champs requis & Non nul et non vide & MISSING\_REQUIRED\_FIELD \\
+DQ-002 & Timestamp & Cast ISO 8601 réussi & INVALID\_TIMESTAMP \\
+DQ-003 & Identifiants & Format alphanumérique sûr & INVALID\_IDENTIFIER \\
+DQ-004 & Type équipement & Présent dans la configuration & UNKNOWN\_EQUIPMENT\_TYPE \\
+DQ-005 & État & État parmi les quatre autorisés & UNKNOWN\_OPERATING\_STATE \\
+DQ-006 & Numériques & Valeur finie et castable & INVALID\_NUMERIC\_VALUE \\
+DQ-007 & Physiques & Valeur non négative & NEGATIVE\_FORBIDDEN \\
+DQ-008 & Capteurs & Plage du type si RUNNING & PHYSICAL\_RANGE\_VIOLATION \\
+DQ-009 & Production / état & Production nulle hors RUNNING & PRODUCTION\_STATE\_INCONSISTENCY \\
+DQ-010 & Maintenance & Flag cohérent avec l'état & MAINTENANCE\_FLAG\_INCONSISTENCY \\
+DQ-011 & Énergie & $E=P\times\Delta t$ à $\pm2\,\%$ & ENERGY\_FORMULA\_INCONSISTENCY \\
+DQ-012 & Énergie spécifique & $E/Q$ à $\pm2\,\%$ & SPECIFIC\_ENERGY\_INCONSISTENCY \\
+DQ-013 & Identifiant mesure & Identifiant non dupliqué & DUPLICATE\_MEASUREMENT\_ID \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\chapter{Arborescence principale du dépôt}
+\begin{lstlisting}
+ciments/
+|-- config/             # parametres projet, Spark et Kafka
+|-- infra/docker/       # images et configuration des services
+|-- simulation/         # generation batch et producteur Kafka
+|-- src/
+|   |-- common/         # schemas, qualite, manifestes, Spark
+|   |-- ingestion/      # copie vers HDFS Raw
+|   |-- bronze/         # construction et validation Bronze
+|   |-- silver/         # qualite, quarantaine, validation
+|   |-- gold/           # KPI, export dashboard et Spark SQL
+|   `-- streaming/      # Structured Streaming et validation
+|-- sql/                # tables externes et requetes KPI
+|-- dashboards/         # application Streamlit
+|-- benchmarks/         # protocole, resultats et graphiques
+|-- tests/              # tests unitaires et integration
+|-- docs/               # architecture, runbook et preuves
+`-- report/             # rapport de stage
+\end{lstlisting}
+
+\chapter{Commandes essentielles de reproduction}
+Les commandes suivantes sont exécutées depuis
+\code{C:\Users\HP\Documents\ciments}. Elles supposent Docker Desktop démarré.
+
+\section{Démarrage et contrôle}
+\begin{lstlisting}[language=PowerShell]
+docker compose config --quiet
+docker compose up -d namenode datanode-1 datanode-2 `
+  spark-master spark-worker-1 spark-worker-2 kafka
+docker compose ps
+docker compose exec namenode hdfs dfsadmin -report
+Invoke-RestMethod http://localhost:8080/json
+\end{lstlisting}
+
+\section{Tests unitaires}
+\begin{lstlisting}[language=PowerShell]
+.\.venv\Scripts\python.exe -m pytest tests\unit -q
+\end{lstlisting}
+
+\section{Dashboard}
+\begin{lstlisting}[language=PowerShell]
+docker compose --profile dashboard up -d --build dashboard
+Invoke-RestMethod http://localhost:8501/_stcore/health
+Start-Process http://localhost:8501
+\end{lstlisting}
+
+\section{Compilation du rapport}
+\begin{lstlisting}[language=PowerShell]
+pdflatex -interaction=nonstopmode -output-directory=report `
+  report\rapport_stage_big_data.tex
+pdflatex -interaction=nonstopmode -output-directory=report `
+  report\rapport_stage_big_data.tex
+\end{lstlisting}
+
+\chapter{Matrice de traçabilité académique}
+\begin{longtable}{P{0.25\textwidth}P{0.31\textwidth}P{0.34\textwidth}}
+\caption{Correspondance entre objectifs, implémentation et preuve}\label{tab:traceability}\\
+\toprule
+\textbf{Objectif} & \textbf{Implémentation} & \textbf{Preuve principale} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Objectif} & \textbf{Implémentation} & \textbf{Preuve principale} \\
+\midrule
+\endhead
+Stockage distribué & NameNode + 2 DataNodes, réplication 2 & \code{dfsadmin}, \code{fsck HEALTHY} \\
+Calcul distribué & Spark Master + 2 Workers & UI Master et benchmark Workers \\
+Montée en volume & Générateur chunked, partitions & Runs 1M, 5M et 10M \\
+Qualité & 13 familles de règles et quarantaine & Conservation Bronze = Silver + rejets \\
+KPI & Tables Gold et dix requêtes SQL & Validation Gold indépendante \\
+Temps réel & Kafka + Structured Streaming & Messages, watermark, fenêtres, checkpoints \\
+Restitution & Export Gold + Streamlit & Endpoint sain et HTTP 200 \\
+Reproductibilité & Docker, CLI, configuration, runbook & Tests, manifestes et dépôt Git \\
+\bottomrule
+\end{longtable}
+
+% =============================================================================
+% Bibliographie
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{cimar-histoire}
+Ciments du Maroc,
+\emph{Notre histoire},
+\url{https://www.cimentsdumaroc.com/fr/notrehistoire},
+consulté le 18 août 2026.
+
+\bibitem{cimar-groupe}
+Ciments du Maroc,
+\emph{Heidelberg Materials},
+\url{https://www.cimentsdumaroc.com/fr/heidelberg-materials},
+consulté le 18 août 2026.
+
+\bibitem{cimar-implantations}
+Ciments du Maroc,
+\emph{Nos implantations},
+\url{https://www.cimentsdumaroc.com/fr/nos-implantations},
+consulté le 18 août 2026.
+
+\bibitem{hadoop-doc}
+Apache Software Foundation,
+\emph{Apache Hadoop 3.4.2 Documentation},
+\url{https://hadoop.apache.org/docs/r3.4.2/},
+consulté le 13 août 2026.
+
+\bibitem{spark-doc}
+Apache Software Foundation,
+\emph{Apache Spark 3.5.8 Documentation},
+\url{https://spark.apache.org/docs/3.5.8/},
+consulté le 13 août 2026.
+
+\bibitem{kafka-kraft}
+Apache Software Foundation,
+\emph{Kafka 3.9 -- KRaft},
+\url{https://kafka.apache.org/39/operations/kraft/},
+consulté le 13 août 2026.
+
+\bibitem{docker-doc}
+Docker Inc.,
+\emph{Docker Compose documentation},
+\url{https://docs.docker.com/compose/},
+consulté le 13 août 2026.
+
+\bibitem{project-repo}
+Wahb Bernousi,
+\emph{ciments-data -- dépôt du prototype Big Data},
+\href{\ProjectURL}{\texttt{github.com/Bernoussiwahb/ciments-data}},
+version académique 2025--2026.
+
+\end{thebibliography}
+
+\end{document}

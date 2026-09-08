@@ -59,6 +59,8 @@ Le bootstrap crée les tables externes et exécute `MSCK REPAIR TABLE` pour déc
 
 ```powershell
 docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic industrial-measurements --partitions 3 --replication-factor 1
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic industrial-alerts --partitions 3 --replication-factor 1
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic industrial-alerts-dlq --partitions 3 --replication-factor 1
 ```
 
 Terminal A :
@@ -82,12 +84,37 @@ docker compose --profile tools run --rm spark-submit "/opt/spark/bin/spark-submi
 
 Réutiliser un checkpoint reprend les offsets. Pour rejouer depuis `earliest`, choisir un nouveau `$StreamId`; ne pas supprimer silencieusement un checkpoint existant.
 
+Le job publie aussi les dépassements configurés dans `industrial-alerts`. Le service de notification consomme ce topic indépendamment de Spark. Utiliser `--disable-alerts` uniquement pour un test streaming qui ne doit produire aucune notification.
+
+## Notifications
+
+Démarrer le service, Mailpit et le dashboard avec leurs dépendances :
+
+```powershell
+docker compose --profile dashboard up -d --build
+Invoke-RestMethod http://localhost:8085/health
+Start-Process http://localhost:8501
+Start-Process http://localhost:8025
+```
+
+Test déterministe du transport Kafka, de la persistance SQLite et de l’e-mail :
+
+```powershell
+docker compose exec notification-service python /opt/project/simulation/publish_test_alert.py --bootstrap-servers kafka:29092
+Invoke-RestMethod http://localhost:8085/stats
+```
+
+L’alerte apparaît dans le centre Streamlit et l’e-mail dans Mailpit. Une répétition de la même règle et du même équipement pendant 600 secondes est regroupée dans l’incident ouvert. Résoudre l’incident depuis Streamlit avant de rejouer la commande si un nouvel e-mail est attendu.
+
+La démonstration complète de détection Spark consiste à lancer les terminaux A et B de la section précédente. Les seuils de température et vibration sont définis dans `config/notifications.yml`.
+
 ## Dashboard
 
 ```powershell
 docker compose --profile tools run --rm spark-submit "/opt/spark/bin/spark-submit --master spark://spark-master:7077 /opt/project/src/gold/export_gold_for_dashboard.py --gold-root hdfs://namenode:9000/data/gold --streaming-metrics hdfs://namenode:9000/data/gold/gold_streaming_metrics --output file:///opt/project/data/dashboard"
-docker compose --profile dashboard up -d --build dashboard
+docker compose --profile dashboard up -d --build
 Invoke-RestMethod http://localhost:8501/_stcore/health
+Invoke-RestMethod http://localhost:8085/health
 Start-Process http://localhost:8501
 ```
 

@@ -1,0 +1,39 @@
+notifications:
+  enabled: true
+  consumer_group: industrial-notification-service
+  cooldown_seconds: 600
+  database_path: /data/notifications.db
+  api_host: 0.0.0.0
+  api_port: 8085
+  email:
+    enabled: true
+    smtp_host: mailpit
+    smtp_port: 1025
+    sender: alertes@ciments-big-data.local
+    recipients:
+      - encadrement@ciments-big-data.local
+    subject_prefix: "[Ciments Big Data]"
+    minimum_severity: WARNING
+    retry_attempts: 3
+  rules:
+    alarm_count:
+      enabled: true
+      rule_id: ALERT-ALARM-COUNT
+      category: EQUIPMENT
+      severity: CRITICAL
+      threshold: 0
+      label: Alarme équipement détectée
+    temperature_c:
+      enabled: true
+      rule_id: ALERT-HIGH-TEMPERATURE
+      category: PROCESS
+      label: Température élevée
+      warning_ratio_of_max: 0.95
+      critical_ratio_of_max: 0.99
+    vibration_mm_s:
+      enabled: true
+      rule_id: ALERT-HIGH-VIBRATION
+      category: PROCESS
+      label: Vibration élevée
+      warning_ratio_of_max: 0.95
+      critical_ratio_of_max: 0.99

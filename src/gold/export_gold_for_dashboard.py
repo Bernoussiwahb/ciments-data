@@ -23,6 +23,23 @@ TABLES = (
 )
 
 
+def write_dashboard_csv(dataframe, output_path: str) -> None:
+    """Écrit un CSV RFC 4180 lisible par Spark et Pandas.
+
+    Le caractère de citation sert aussi à échapper les guillemets internes.
+    Cela produit des guillemets doublés dans les colonnes JSON au lieu du
+    format historique Spark avec antislash.
+    """
+    (
+        dataframe.coalesce(1)
+        .write.mode("overwrite")
+        .option("header", True)
+        .option("quote", '"')
+        .option("escape", '"')
+        .csv(output_path)
+    )
+
+
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gold-root", default="hdfs://namenode:9000/data/gold")
@@ -46,9 +63,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{args.gold_root.rstrip('/')}/{table}"
             )
             count = dataframe.count()
-            dataframe.coalesce(1).write.mode("overwrite").option("header", True).csv(
-                f"{args.output.rstrip('/')}/{table}"
-            )
+            write_dashboard_csv(dataframe, f"{args.output.rstrip('/')}/{table}")
             exported[table] = count
         streaming = spark.read.parquet(args.streaming_metrics).select(
             "*",
@@ -56,9 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             "window.end",
         ).drop("window")
         streaming_count = streaming.count()
-        streaming.coalesce(1).write.mode("overwrite").option("header", True).csv(
-            f"{args.output.rstrip('/')}/gold_streaming_metrics"
-        )
+        write_dashboard_csv(streaming, f"{args.output.rstrip('/')}/gold_streaming_metrics")
         exported["gold_streaming_metrics"] = streaming_count
         manifest.rows_read = sum(exported.values())
         manifest.rows_written = manifest.rows_read

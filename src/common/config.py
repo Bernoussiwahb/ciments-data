@@ -40,3 +40,7 @@ def load_kafka_config() -> dict[str, Any]:
 
 def load_equipment_config() -> dict[str, Any]:
     return load_yaml(CONFIG_DIR / "equipment_ranges.yml")
+
+
+def load_notification_config() -> dict[str, Any]:
+    return load_yaml(CONFIG_DIR / "notifications.yml")

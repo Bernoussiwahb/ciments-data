@@ -90,6 +90,15 @@ Les statuts ci-dessous reposent sur des commandes réellement exécutées le 13 
 - Trame technique de 30 sections, plan de 15 slides, speech chronométré, démo 7–9 minutes, questions/réponses jury et plan de secours.
 - Les chiffres repris viennent des manifestes/résultats réels ; le périmètre partiel 5M/10M et le 20M non exécuté sont explicitement documentés.
 
+## Extension — Notifications événementielles — `VALIDATED`
+
+- **Architecture :** Spark détecte trois règles configurables et publie dans `industrial-alerts`; un service Python indépendant consomme, déduplique, persiste dans SQLite et livre les e-mails à Mailpit.
+- **Cycle de vie :** incidents `OPEN`, `ACKNOWLEDGED` et `RESOLVED`; rejeu exact idempotent, cooldown de 600 secondes, renvoi en cas d’escalade WARNING vers CRITICAL et dead-letter topic en cas d’échec.
+- **Frontend :** cinquième onglet Streamlit avec compteurs, filtres, historique, acquittement et résolution; boîte SMTP locale sur le port 8025.
+- **Validation du 8 septembre 2026 :** premier essai avec 300 mesures et 18 incidents issus des seuils Spark; essai final après correction des métriques avec 40 mesures, `rows_read=40`, huit événements d’alerte publiés et statut `SUCCESS`. Les e-mails sont capturés par Mailpit et l’API d’acquittement/résolution est validée.
+- **Tests :** tests unitaires de seuils, idempotence, cooldown, escalade et cycle de vie; test Streamlit sans exception avec cinq onglets.
+- **Limite :** les seuils et destinataires restent synthétiques; Mailpit ne transmet aucun e-mail externe et l’API locale n’implémente pas d’authentification.
+
 ## État final et prochaine étape recommandée
 
 Le socle demandé est exécutable et démontré à 10k/1M, Batch et streaming. La montée en volume 5M/10M est prouvée jusqu’à Bronze et dans les comparaisons Spark ; le 20M reste conditionnel et non exécuté. Avant la soutenance : refaire une répétition chronométrée de la démo, prendre des captures réelles des UI et, si une machine disposant réellement de 32 Gio est disponible, répéter les benchmarks et exécuter Silver/Gold sur 5M/10M.

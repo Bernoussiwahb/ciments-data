@@ -12,7 +12,7 @@ Projet de stage de **Wahb Bernousi**, EMSI, année 2025-2026. Encadrement : Ghez
 
 Comment concevoir, sur une infrastructure locale conteneurisée, une plateforme Big Data fiable, reproductible et évolutive permettant d’ingérer des données industrielles synthétiques en mode batch et en temps réel, de les stocker dans un système distribué, de les transformer avec Apache Spark, d’en contrôler la qualité et de produire des indicateurs analytiques mesurables ?
 
-Le prototype démontre concrètement : génération chunked multi-fichiers, HDFS répliqué sur deux DataNodes logiques, calcul distribué sur deux Spark Workers, couches Raw/Bronze/Silver/Quarantaine/Gold, Spark SQL, Kafka KRaft, Structured Streaming avec event time/watermark/fenêtres/checkpoints, tests, manifestes, benchmarks réels et dashboard Streamlit.
+Le prototype démontre concrètement : génération chunked multi-fichiers, HDFS répliqué sur deux DataNodes logiques, calcul distribué sur deux Spark Workers, couches Raw/Bronze/Silver/Quarantaine/Gold, Spark SQL, Kafka KRaft, Structured Streaming avec event time/watermark/fenêtres/checkpoints, notifications événementielles avec déduplication et e-mail local, tests, manifestes, benchmarks réels et dashboard Streamlit.
 
 ## Architecture
 
@@ -25,6 +25,10 @@ flowchart LR
   P --> K["Kafka KRaft"] --> SS["Spark Structured Streaming"]
   SS --> SB["Bronze streaming"]
   SS --> SM["Gold streaming"]
+  SS --> AK["Kafka industrial-alerts"]
+  AK --> NS["Service de notification"]
+  NS --> MP["E-mails Mailpit"]
+  NS --> D
   O --> SQL["Spark SQL"]
   O --> D["Dashboard Streamlit"]
   O --> BM["Benchmarks"]
@@ -42,6 +46,7 @@ Il s’agit d’un **Data Lake industriel avec architecture médaillon**, pas d�
 | Python hôte | 3.12.10 pour génération, validation locale et producteur |
 | Docker | 29.6.1 ; Compose 5.2.0 ; Docker Desktop/WSL2 |
 | Dashboard | Streamlit 1.60.0 |
+| Notifications | Service Python, SQLite, SMTP Mailpit |
 
 La machine auditée dispose réellement de 15,84 Gio de RAM et 12 processeurs logiques ; les limites Compose restent sous 8 Gio. Voir [la matrice de compatibilité](docs/architecture/version_compatibility.md).
 
@@ -62,7 +67,7 @@ docker compose up -d namenode datanode-1 datanode-2 spark-master spark-worker-1 
 docker compose ps
 ```
 
-Interfaces : NameNode <http://localhost:9870>, Spark Master <http://localhost:8080>, Workers <http://localhost:8081> et <http://localhost:8082>. Le guide complet est dans [installation PowerShell](docs/installation/windows_powershell.md).
+Interfaces : NameNode <http://localhost:9870>, Spark Master <http://localhost:8080>, Workers <http://localhost:8081> et <http://localhost:8082>, notifications <http://localhost:8085> et boîte e-mail Mailpit <http://localhost:8025>. Le guide complet est dans [installation PowerShell](docs/installation/windows_powershell.md).
 
 ## Parcours Batch reproductible
 
@@ -103,8 +108,9 @@ Le consommateur applique un watermark de 10 minutes, des fenêtres de 5 minutes 
 
 ```powershell
 docker compose --profile tools run --rm spark-submit "/opt/spark/bin/spark-submit --master spark://spark-master:7077 /opt/project/src/gold/run_spark_sql.py --bootstrap-file /opt/project/sql/create_tables.sql --file /opt/project/sql/kpi_queries.sql --explain"
-docker compose --profile dashboard up -d --build dashboard
+docker compose --profile dashboard up -d --build
 Start-Process http://localhost:8501
+Start-Process http://localhost:8025
 ```
 
 Les résultats factuels 1M/5M/10M sont dans [benchmark_results.csv](benchmarks/results/benchmark_results.csv) et le graphique n’est construit que depuis les lignes `SUCCESS`. Le volume 20M non exécuté reste explicitement `NOT_EXECUTED` dans [le rapport de benchmark](docs/benchmarks/results.md).
@@ -117,6 +123,7 @@ docker compose config --quiet
 docker compose exec namenode hdfs dfsadmin -report
 Invoke-RestMethod http://localhost:8080/json
 Invoke-RestMethod http://localhost:8501/_stcore/health
+Invoke-RestMethod http://localhost:8085/health
 ```
 
 Les validateurs d’intégration Spark sont des programmes séparés et retournent un code non nul si un invariant échoue : Raw = Bronze, Silver + Quarantaine = Bronze, puis recalcul indépendant des principaux agrégats Gold.
@@ -136,6 +143,7 @@ docker compose stop
 - [Architecture et diagrammes](docs/architecture/architecture.md)
 - [Dictionnaire des données](docs/data_dictionary/data_dictionary.csv)
 - [Règles qualité](docs/quality/quality_rules.md)
+- [Système de notifications](docs/notifications/architecture.md)
 - [Installation](docs/installation/windows_powershell.md)
 - [Exécution](docs/execution/runbook.md)
 - [Benchmarks](docs/benchmarks/results.md)
